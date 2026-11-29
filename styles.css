@@ -2247,6 +2247,19 @@ button:focus:not(:focus-visible),
   margin-bottom: 0;
 }
 
+.verify-release-card .hero-specs-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.verify-release-card .spec-cell:nth-child(3)::before {
+  display: none;
+}
+
+.verify-release-card .spec-cell:nth-child(1),
+.verify-release-card .spec-cell:nth-child(2) {
+  border-bottom: 1px solid var(--line-hairline);
+}
+
 .checksum-bar {
   display: flex;
   align-items: center;
@@ -2493,6 +2506,19 @@ button:focus:not(:focus-visible),
   .verify-cta-buttons {
     width: auto;
     justify-content: flex-end;
+  }
+
+  .verify-release-card .hero-specs-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .verify-release-card .spec-cell:nth-child(3)::before {
+    display: block;
+  }
+
+  .verify-release-card .spec-cell:nth-child(1),
+  .verify-release-card .spec-cell:nth-child(2) {
+    border-bottom: none;
   }
 
   .guide-grid {

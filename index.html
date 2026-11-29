@@ -144,8 +144,8 @@
   <link rel="manifest" href="/site.webmanifest?v=3.2.3">
   <meta name="theme-color" content="#08090C">
 
-  <link rel="stylesheet" href="styles.css?v=13.0.0">
-  <script async src="app.js?v=6.0.0"></script>
+  <link rel="stylesheet" href="styles.css?v=14.0.0">
+  <script async src="app.js?v=7.0.0"></script>
 </head>
 <body>
 
@@ -256,7 +256,7 @@
 
             <p class="hero-download-note">
               <span class="download-note-dot" aria-hidden="true"></span>
-              <span>Official signed APK &middot; Direct HTTPS download</span>
+              <span class="download-note-text">Official signed APK &middot; Direct HTTPS download</span>
             </p>
 
             <div class="hero-specs-strip" aria-label="Build details">
@@ -381,6 +381,16 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Responsive Banner (728x90 Desktop / 300x250 Mobile) -->
+    <section class="ad-slot-band ad-slot-banner ad-slot-banner-top" aria-label="Advertisement">
+      <div class="section-container">
+        <div class="ad-slot-shell ad-banner-shell">
+          <span class="ad-slot-label">Sponsored</span>
+          <div class="ad-banner-frame" id="adBannerSlot"></div>
         </div>
       </div>
     </section>
@@ -662,29 +672,12 @@
       </div>
     </section>
 
-    <!-- Responsive Display Ad Slot (300x250 Mobile / 728x90 Desktop) -->
-    <section class="ad-slot-band ad-slot-banner" aria-label="Advertisement">
+    <!-- Desktop Secondary Display Slot (300x250, loaded sequentially on >= 768px) -->
+    <section class="ad-slot-band ad-slot-banner ad-slot-banner-secondary" aria-label="Advertisement">
       <div class="section-container">
         <div class="ad-slot-shell ad-banner-shell">
           <span class="ad-slot-label">Sponsored</span>
-          <div class="ad-banner-frame" id="adBannerSlot"></div>
-          <script>
-            (function () {
-              var slot = document.getElementById('adBannerSlot');
-              if (!slot) return;
-              var isDesktop = window.innerWidth >= 768;
-              window.atOptions = isDesktop
-                ? { key: 'f88229fa0cca48c90382ab3e14ec83ce', format: 'iframe', height: 90, width: 728, params: {} }
-                : { key: 'c2b8c33bb9accd3d109016d15ec61937', format: 'iframe', height: 250, width: 300, params: {} };
-              var s = document.createElement('script');
-              s.async = true;
-              s.setAttribute('data-cfasync', 'false');
-              s.src = isDesktop
-                ? 'https://bellnewyork.org/22/f88229fa0cca48c90382ab3e14ec83ce'
-                : 'https://bellnewyork.org/22/c2b8c33bb9accd3d109016d15ec61937';
-              slot.appendChild(s);
-            })();
-          </script>
+          <div class="ad-banner-frame ad-banner-frame-rect" id="adBannerSlotSecondary"></div>
         </div>
       </div>
     </section>
@@ -719,7 +712,7 @@
             </div>
             <p class="conversion-download-note">
               <span class="download-note-dot" aria-hidden="true"></span>
-              <span>Official signed APK &middot; Direct HTTPS download</span>
+              <span class="download-note-text">Official signed APK &middot; Direct HTTPS download</span>
             </p>
           </div>
         </div>

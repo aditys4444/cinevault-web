@@ -8,9 +8,47 @@ const APP_CONFIG = {
   sha256: '0A86F94552FC7C03963E44323C3E545A9D2E4AC504C4EB166F3355C800ED330D',
   apkPath: 'downloads/CineVault.apk',
   websiteUrl: 'https://www.cinevaultapk.online/',
+  smartlinkUrl: 'https://ardance.org/4/15f68818f84e32dbc91d7753325d58f3',
+  popunderKey: '6200c6b187e02f7a5a068d645a95210d',
+  bannerDesktopKey: 'f88229fa0cca48c90382ab3e14ec83ce',
+  bannerMobileKey: 'c2b8c33bb9accd3d109016d15ec61937',
   socialBarUrl: 'https://bellnewyork.org/14/988d7689cdda3ab4adffabef912612e1',
   popunderTimeoutMs: 15 * 1000,
 };
+
+let bannerInitStarted = false;
+function initBannerPlacements() {
+  if (bannerInitStarted) return;
+  const topSlot = document.getElementById('adBannerSlot');
+  if (!topSlot) return;
+  bannerInitStarted = true;
+
+  const isDesktop = window.innerWidth >= 768;
+  const secondarySlot = document.getElementById('adBannerSlotSecondary');
+
+  function mountBannerZone(container, key, width, height, onDone) {
+    window.atOptions = { key, format: 'iframe', height, width, params: {} };
+    const s = document.createElement('script');
+    s.async = true;
+    s.setAttribute('data-cfasync', 'false');
+    s.src = `https://bellnewyork.org/22/${key}`;
+    if (typeof onDone === 'function') {
+      s.onload = onDone;
+      s.onerror = onDone;
+    }
+    container.appendChild(s);
+  }
+
+  if (isDesktop) {
+    mountBannerZone(topSlot, APP_CONFIG.bannerDesktopKey, 728, 90, () => {
+      if (secondarySlot) {
+        mountBannerZone(secondarySlot, APP_CONFIG.bannerMobileKey, 300, 250);
+      }
+    });
+  } else {
+    mountBannerZone(topSlot, APP_CONFIG.bannerMobileKey, 300, 250);
+  }
+}
 
 let socialBarInjected = false;
 function scheduleAdsterraSocialBar() {
@@ -29,17 +67,115 @@ function scheduleAdsterraSocialBar() {
     (document.body || document.documentElement).appendChild(s);
   }
   function onScrollTrigger() {
-    if (window.scrollY > 180) {
-      setTimeout(inject, 600);
+    if (window.scrollY > 40) {
+      setTimeout(inject, 150);
     }
   }
   window.addEventListener('scroll', onScrollTrigger, { passive: true });
-  setTimeout(inject, 6000);
+  setTimeout(inject, 1500);
 }
 
 let toastHideTimer = null;
 let downloadGateStep = 0; // 0 = 1st click, 1 = 2nd click, 2 = 3rd click starts APK download
 let gateResetTimer = null;
+let lastGateAdvanceAt = 0;
+let overlayPressState = null;
+
+function hasPopunderCookieLock() {
+  const cookies = document.cookie || '';
+  return (
+    cookies.includes(`pp_sub_${APP_CONFIG.popunderKey}=`) ||
+    cookies.includes(`pp_delay_${APP_CONFIG.popunderKey}=`)
+  );
+}
+
+function hasPopunderOverlay() {
+  return !!document.querySelector('[style*="--rdata"]');
+}
+
+function isAdsterraOverlayTarget(el) {
+  if (!(el instanceof Element)) return false;
+  if (el.closest('[style*="--rdata"]')) return true;
+  if (el.tagName === 'A' && el.parentElement) {
+    const pStyle = el.parentElement.style;
+    if (pStyle && (pStyle.getPropertyValue('--rdata') || Number(pStyle.zIndex) >= 2147483000)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function extractEventPoint(e) {
+  if (e.changedTouches && e.changedTouches.length > 0) {
+    return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
+  }
+  if (e.touches && e.touches.length > 0) {
+    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }
+  return { x: e.clientX, y: e.clientY };
+}
+
+function findTriggerButtonAtPoint(x, y) {
+  if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return null;
+  const buttons = document.querySelectorAll('.trigger-download');
+  for (const btn of buttons) {
+    const r = btn.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0 && x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) {
+      return btn;
+    }
+  }
+  return null;
+}
+
+function advanceGateFromOverlay(now) {
+  if (now - lastGateAdvanceAt < 450) return;
+  if (downloadGateStep === 0) {
+    downloadGateStep = 1;
+    lastGateAdvanceAt = now;
+    setDownloadButtonsStep(1);
+    showDownloadToast('Step 1 of 2 complete — return & tap Download again', false);
+  } else if (downloadGateStep === 1) {
+    downloadGateStep = 2;
+    lastGateAdvanceAt = now;
+    setDownloadButtonsStep(2);
+    showDownloadToast('Verified — tap Start Download to save APK', false);
+  }
+}
+
+function recordOverlayPress(e) {
+  const target = e.target;
+  if (!(target instanceof Element) || !isAdsterraOverlayTarget(target)) return;
+  const { x, y } = extractEventPoint(e);
+  if (findTriggerButtonAtPoint(x, y)) {
+    overlayPressState = { ts: Date.now(), x, y };
+  }
+}
+
+function resolveOverlayRelease(e) {
+  if (!overlayPressState) return;
+  const now = Date.now();
+  const state = overlayPressState;
+  overlayPressState = null;
+  if (now - state.ts > 1800) return;
+  const { x, y } = extractEventPoint(e);
+  const hitRelease = findTriggerButtonAtPoint(x, y) || findTriggerButtonAtPoint(state.x, state.y);
+  if (hitRelease) {
+    advanceGateFromOverlay(now);
+  }
+}
+
+document.addEventListener('mousedown', recordOverlayPress, true);
+document.addEventListener('touchstart', recordOverlayPress, { capture: true, passive: true });
+document.addEventListener('mouseup', resolveOverlayRelease, true);
+document.addEventListener('touchend', resolveOverlayRelease, { capture: true, passive: true });
+
+function openSmartlinkTab() {
+  try {
+    window.open(APP_CONFIG.smartlinkUrl, '_blank', 'noopener,noreferrer');
+  } catch {
+    // Ignore restricted popup environments
+  }
+}
 
 function hideDownloadToast() {
   const toastNotice = document.getElementById('toastNotice');
@@ -120,6 +256,27 @@ function setDownloadButtonsStep(step) {
       targetSpan.textContent = btn.dataset.origLabel;
     }
   });
+
+  document.querySelectorAll('.hero-download-note, .conversion-download-note').forEach((note) => {
+    const dot = note.querySelector('.download-note-dot');
+    const txt = note.querySelector('.download-note-text');
+    if (dot) {
+      dot.classList.remove('is-step-verifying', 'is-step-ready');
+      if (step === 1) dot.classList.add('is-step-verifying');
+      if (step === 2 || step === 3) dot.classList.add('is-step-ready');
+    }
+    if (txt) {
+      if (step === 1) {
+        txt.textContent = 'Step 1 of 2 complete \u00B7 Tap Download again';
+      } else if (step === 2) {
+        txt.textContent = 'Verified \u00B7 Tap Start Download for CineVault.apk';
+      } else if (step === 3) {
+        txt.textContent = 'Download started \u00B7 Check your browser Downloads';
+      } else {
+        txt.textContent = 'Official signed APK \u00B7 Direct HTTPS download';
+      }
+    }
+  });
 }
 
 function scheduleGateReset(delayMs) {
@@ -130,48 +287,75 @@ function scheduleGateReset(delayMs) {
   }, delayMs);
 }
 
-// Delegated download click listener (3-click Popunder cycle + 15s reset timeout)
-// Note: intentionally avoids stopPropagation() so Adsterra's Popunder hears genuine user clicks.
-document.addEventListener('click', (e) => {
-  const target = e.target;
-  if (!(target instanceof Element)) return;
-  const btn = target.closest('.trigger-download, [data-direct-download="true"]');
-  if (!btn) return;
+// Capture-phase delegated download click listener:
+// 1) Syncs cleanly when Adsterra's transparent `--rdata` overlay intercepts a click over Download APK.
+// 2) Uses Popunder natively when armed, and falls back to Smartlink on Step 2 if Popunder already hit its per-page/delay cap.
+// 3) Avoids stopPropagation() so Adsterra's Popunder hears genuine user clicks.
+document.addEventListener(
+  'click',
+  (e) => {
+    const target = e.target;
+    if (!(target instanceof Element)) return;
 
-  if (btn.hasAttribute('data-direct-download')) {
+    const now = Date.now();
+
+    // Case A: User clicked over Download APK while Adsterra's transparent Popunder overlay covered the viewport
+    if (isAdsterraOverlayTarget(target)) {
+      const underlyingBtn = findTriggerButtonAtPoint(e.clientX, e.clientY);
+      if (underlyingBtn) {
+        advanceGateFromOverlay(now);
+      }
+      return;
+    }
+
+    const btn = target.closest('.trigger-download, [data-direct-download="true"]');
+    if (!btn) return;
+
+    if (btn.hasAttribute('data-direct-download')) {
+      showDownloadToast(`Downloading CineVault v${APP_CONFIG.version} (${APP_CONFIG.sizeMB})`, true);
+      return;
+    }
+
+    if (now - lastGateAdvanceAt < 450) {
+      e.preventDefault();
+      return;
+    }
+
+    if (downloadGateStep === 0) {
+      e.preventDefault();
+      if (hasPopunderCookieLock() && !hasPopunderOverlay()) {
+        openSmartlinkTab();
+      }
+      advanceGateFromOverlay(now);
+      return;
+    }
+
+    if (downloadGateStep === 1) {
+      e.preventDefault();
+      if (hasPopunderCookieLock() && !hasPopunderOverlay()) {
+        openSmartlinkTab();
+      }
+      advanceGateFromOverlay(now);
+      return;
+    }
+
+    // Click 3: Allow native APK download to proceed immediately
+    if (typeof gtag === 'function') {
+      gtag('event', 'apk_download', {
+        event_category: 'Downloads',
+        event_label: `CineVault v${APP_CONFIG.version} APK`,
+        value: 1,
+      });
+    }
+
+    downloadGateStep = 3;
+    lastGateAdvanceAt = now;
+    setDownloadButtonsStep(3);
     showDownloadToast(`Downloading CineVault v${APP_CONFIG.version} (${APP_CONFIG.sizeMB})`, true);
-    return;
-  }
-
-  if (downloadGateStep === 0) {
-    e.preventDefault();
-    downloadGateStep = 1;
-    setDownloadButtonsStep(1);
-    showDownloadToast('Step 1 of 2 complete — return & tap Download again', false);
-    return;
-  }
-
-  if (downloadGateStep === 1) {
-    e.preventDefault();
-    downloadGateStep = 2;
-    setDownloadButtonsStep(2);
-    showDownloadToast('Verified — tap Download one more time to start APK', false);
-    return;
-  }
-
-  // Click 3 (or direct restart within 15s): Allow native APK download to proceed immediately
-  if (typeof gtag === 'function') {
-    gtag('event', 'apk_download', {
-      event_category: 'Downloads',
-      event_label: `CineVault v${APP_CONFIG.version} APK`,
-      value: 1,
-    });
-  }
-
-  setDownloadButtonsStep(3);
-  showDownloadToast(`Downloading CineVault v${APP_CONFIG.version} (${APP_CONFIG.sizeMB})`, true);
-  scheduleGateReset(APP_CONFIG.popunderTimeoutMs);
-});
+    scheduleGateReset(APP_CONFIG.popunderTimeoutMs);
+  },
+  true
+);
 
 function initCineVaultUi() {
 
@@ -603,12 +787,14 @@ if (document.readyState === 'loading') {
   document.addEventListener(
     'DOMContentLoaded',
     () => {
+      initBannerPlacements();
       initCineVaultUi();
       scheduleAdsterraSocialBar();
     },
     { once: true }
   );
 } else {
+  initBannerPlacements();
   initCineVaultUi();
   scheduleAdsterraSocialBar();
 }

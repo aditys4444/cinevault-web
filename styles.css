@@ -395,6 +395,17 @@ button:focus:not(:focus-visible),
   border-radius: 999px;
   background-color: #22C55E;
   flex-shrink: 0;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.download-note-dot.is-step-verifying {
+  background-color: #38BDF8;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.55);
+}
+
+.download-note-dot.is-step-ready {
+  background-color: #22C55E;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.55);
 }
 
 .btn-hero-download {
@@ -1427,18 +1438,28 @@ button:focus:not(:focus-visible),
 }
 
 /* ==========================================================================
-   Sponsored / Display Placements (Balanced, Responsive & Zero CLS)
+   Sponsored / Display Placements (High Viewability, Responsive & Zero CLS)
    ========================================================================== */
 
 .ad-slot-band {
-  content-visibility: auto;
-  contain-intrinsic-size: 260px;
   padding: 20px 0;
   background-color: var(--bg-canvas);
   border-bottom: 1px solid var(--line-hairline);
 }
 
+.ad-slot-banner-top {
+  padding: 18px 0 22px;
+  background-color: var(--bg-canvas);
+}
+
+.ad-slot-banner-secondary {
+  display: none;
+  padding: 24px 0;
+  background-color: var(--bg-canvas);
+}
+
 .ad-slot-native {
+  padding: 28px 0 32px;
   background-color: var(--bg-band);
 }
 
@@ -1446,7 +1467,7 @@ button:focus:not(:focus-visible),
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 4px 0;
   background-color: transparent;
   border: none;
@@ -1457,7 +1478,7 @@ button:focus:not(:focus-visible),
   font-size: 9.5px;
   font-weight: 500;
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   color: var(--text-faint);
 }
 
@@ -1467,6 +1488,55 @@ button:focus:not(:focus-visible),
   color: var(--text-high);
   font-size: 13px;
   overflow: hidden;
+}
+
+#container-a0c6d19eae8a32d36e150a5114e52846 .container-a0c6d19eae8a32d36e150a5114e52846__stand {
+  gap: 12px;
+  align-items: stretch;
+}
+
+#container-a0c6d19eae8a32d36e150a5114e52846 .container-a0c6d19eae8a32d36e150a5114e52846__bn-container,
+#container-a0c6d19eae8a32d36e150a5114e52846 .container-a0c6d19eae8a32d36e150a5114e52846__bn {
+  box-sizing: border-box;
+}
+
+@media (min-width: 900px) {
+  #container-a0c6d19eae8a32d36e150a5114e52846 .container-a0c6d19eae8a32d36e150a5114e52846__stand {
+    flex-wrap: nowrap !important;
+  }
+
+  #container-a0c6d19eae8a32d36e150a5114e52846 .container-a0c6d19eae8a32d36e150a5114e52846__bn-container {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    max-width: 25% !important;
+  }
+}
+
+#container-a0c6d19eae8a32d36e150a5114e52846 .container-a0c6d19eae8a32d36e150a5114e52846__bn {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--line-hairline);
+  border-radius: 12px;
+  padding: 10px;
+  height: 100%;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+#container-a0c6d19eae8a32d36e150a5114e52846 .container-a0c6d19eae8a32d36e150a5114e52846__bn:hover {
+  border-color: rgba(56, 189, 248, 0.35);
+  background-color: #131823;
+}
+
+#container-a0c6d19eae8a32d36e150a5114e52846 .container-a0c6d19eae8a32d36e150a5114e52846__img-container {
+  border-radius: 8px;
+  background-color: #161C28;
+  overflow: hidden;
+}
+
+#container-a0c6d19eae8a32d36e150a5114e52846 .container-a0c6d19eae8a32d36e150a5114e52846__title {
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-weight: 500;
+  line-height: 1.4;
 }
 
 .ad-banner-frame {
@@ -1488,6 +1558,14 @@ button:focus:not(:focus-visible),
 @media (min-width: 768px) {
   .ad-banner-frame {
     min-height: 90px;
+  }
+
+  .ad-slot-banner-secondary {
+    display: block;
+  }
+
+  .ad-banner-frame.ad-banner-frame-rect {
+    min-height: 250px;
   }
 }
 

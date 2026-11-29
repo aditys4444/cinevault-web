@@ -17,15 +17,26 @@ const APP_CONFIG = {
 let socialBarInjected = false;
 function scheduleAdsterraSocialBar() {
   if (socialBarInjected) return;
-  socialBarInjected = true;
-  setTimeout(() => {
+  let triggered = false;
+  function inject() {
+    if (triggered) return;
+    triggered = true;
+    socialBarInjected = true;
+    window.removeEventListener('scroll', onScrollTrigger);
     if (document.querySelector(`script[src="${APP_CONFIG.socialBarUrl}"]`)) return;
     const s = document.createElement('script');
     s.async = true;
     s.setAttribute('data-cfasync', 'false');
     s.src = APP_CONFIG.socialBarUrl;
     (document.body || document.documentElement).appendChild(s);
-  }, 1500);
+  }
+  function onScrollTrigger() {
+    if (window.scrollY > 180) {
+      setTimeout(inject, 600);
+    }
+  }
+  window.addEventListener('scroll', onScrollTrigger, { passive: true });
+  setTimeout(inject, 6000);
 }
 
 let toastHideTimer = null;

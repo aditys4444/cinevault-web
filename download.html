@@ -68,8 +68,8 @@
   <link rel="manifest" href="/site.webmanifest?v=3.2.3">
   <meta name="theme-color" content="#08090C">
 
-  <link rel="stylesheet" href="styles.css?v=12.0.0">
-  <script async src="app.js?v=5.4.0"></script>
+  <link rel="stylesheet" href="styles.css?v=12.1.0">
+  <script async src="app.js?v=5.5.0"></script>
 </head>
 <body>
 
@@ -87,7 +87,7 @@
 
       <nav class="nav-links" id="desktopNavLinks" aria-label="Main Navigation">
         <a href="/#features" class="nav-link">Features</a>
-        <a href="/download" class="nav-link is-active" aria-current="page">Download</a>
+        <a href="/#showcase" class="nav-link">Screenshots</a>
         <a href="/firestick" class="nav-link">Fire TV</a>
         <a href="/changelog" class="nav-link">Changelog</a>
       </nav>
@@ -162,10 +162,10 @@
         <div class="verify-release-card">
           <div class="verify-release-top">
             <div class="verify-app-meta">
-              <img src="assets/cinevault_app_icon.png?v=3.2.3" alt="CineVault Android Icon" width="56" height="56" class="conversion-app-icon" loading="eager" decoding="async">
+              <img src="assets/cinevault_app_icon.png?v=3.2.3" alt="CineVault Android Icon" width="48" height="48" class="conversion-app-icon" loading="eager" decoding="async">
               <div class="verify-meta-copy">
                 <h2>CineVault for Android</h2>
-                <p>Package: <code>com.cinevault.app</code> &middot; <span data-app-version>v3.2.5</span></p>
+                <p>com.cinevault.app &middot; <span data-app-version>v3.2.5</span></p>
               </div>
             </div>
 
@@ -182,42 +182,42 @@
                 </a>
 
                 <a href="/firestick" class="btn-hero-telegram" title="Amazon Fire TV & Android TV setup">
-                  <span class="nowrap">Fire TV Code</span>
+                  <span class="nowrap">Fire TV Setup</span>
                 </a>
               </div>
-              <p class="hero-download-note" style="margin-bottom: 0;">
+              <p class="hero-download-note">
                 <span class="download-note-dot" aria-hidden="true"></span>
                 <span>Official APK &middot; Sponsor tab opens as download starts</span>
               </p>
             </div>
           </div>
 
-          <div class="verify-specs-grid">
-            <div class="verify-spec-tile">
+          <div class="hero-specs-strip" aria-label="Package specifications">
+            <div class="spec-cell">
               <span class="spec-label">Build</span>
-              <span class="spec-val"><span data-app-version>v3.2.5</span></span>
+              <span class="spec-val" data-app-version>v3.2.5</span>
             </div>
-            <div class="verify-spec-tile">
-              <span class="spec-label">Package Size</span>
-              <span class="spec-val"><span data-app-size>5.2 MB</span></span>
+            <div class="spec-cell">
+              <span class="spec-label">Size</span>
+              <span class="spec-val" data-app-size>5.2 MB</span>
             </div>
-            <div class="verify-spec-tile">
-              <span class="spec-label">Minimum OS</span>
+            <div class="spec-cell">
+              <span class="spec-label">OS Req</span>
               <span class="spec-val">Android 7.0+</span>
             </div>
-            <div class="verify-spec-tile">
-              <span class="spec-label">Signature</span>
-              <span class="spec-val">v2 + v3 Release</span>
+            <div class="spec-cell">
+              <span class="spec-label">Signing</span>
+              <span class="spec-val">v2 + v3 Signed</span>
             </div>
           </div>
 
           <div class="checksum-bar">
             <div class="checksum-meta">
-              <span class="checksum-title">SHA-256 Checksum (Release Keystore)</span>
+              <span class="checksum-title">SHA-256 Checksum</span>
               <code class="checksum-code" id="apkHash">0A86F94552FC7C03963E44323C3E545A9D2E4AC504C4EB166F3355C800ED330D</code>
             </div>
             <button type="button" class="btn-mini-copy" id="copySha256Btn" data-copy-target="apkHash" aria-label="Copy SHA-256 checksum">
-              <span>Copy SHA-256</span>
+              <span>Copy</span>
             </button>
           </div>
         </div>

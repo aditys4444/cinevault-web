@@ -42,8 +42,8 @@
   <link rel="manifest" href="/site.webmanifest?v=3.2.3">
   <meta name="theme-color" content="#08090C">
 
-  <link rel="stylesheet" href="styles.css?v=12.0.0">
-  <script async src="app.js?v=5.4.0"></script>
+  <link rel="stylesheet" href="styles.css?v=12.1.0">
+  <script async src="app.js?v=5.5.0"></script>
 </head>
 <body>
 
@@ -61,7 +61,7 @@
 
       <nav class="nav-links" id="desktopNavLinks" aria-label="Main Navigation">
         <a href="/#features" class="nav-link">Features</a>
-        <a href="/download" class="nav-link">Download</a>
+        <a href="/#showcase" class="nav-link">Screenshots</a>
         <a href="/firestick" class="nav-link">Fire TV</a>
         <a href="/changelog" class="nav-link is-active" aria-current="page">Changelog</a>
       </nav>
@@ -156,15 +156,14 @@
               <li>Hardened APK Signature Scheme v2 + v3 signing with minimal permissions (upgrade directly over v3.2.0–v3.2.4).</li>
             </ul>
 
-            <div class="checksum-bar" style="margin-top: 18px;">
+            <div class="checksum-bar release-entry-checksum">
               <div class="checksum-meta">
-                <span class="checksum-title">Verified Release SHA-256</span>
+                <span class="checksum-title">SHA-256 Checksum</span>
                 <code class="checksum-code" id="apkHash">0A86F94552FC7C03963E44323C3E545A9D2E4AC504C4EB166F3355C800ED330D</code>
               </div>
-              <a href="/download" class="btn-hero-download" title="Download CineVault v3.2.5">
-                <span class="nowrap">Download <span data-app-version>v3.2.5</span></span>
-                <span class="btn-meta-size nowrap" data-app-size>5.2 MB</span>
-              </a>
+              <button type="button" class="btn-mini-copy" id="copyChangelogShaBtn" data-copy-target="apkHash" aria-label="Copy SHA-256 checksum">
+                <span>Copy</span>
+              </button>
             </div>
           </article>
 

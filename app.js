@@ -8,10 +8,7 @@ const APP_CONFIG = {
   sha256: '0A86F94552FC7C03963E44323C3E545A9D2E4AC504C4EB166F3355C800ED330D',
   apkPath: 'downloads/CineVault.apk',
   websiteUrl: 'https://www.cinevaultapk.online/',
-  smartlinkUrl: 'https://ardance.org/4/15f68818f84e32dbc91d7753325d58f3',
   socialBarUrl: 'https://bellnewyork.org/14/988d7689cdda3ab4adffabef912612e1',
-  sponsorCooldownMs: 60 * 1000,
-  sponsorStorageKey: 'cv_sponsor_ts',
 };
 
 let socialBarInjected = false;
@@ -40,31 +37,6 @@ function scheduleAdsterraSocialBar() {
 }
 
 let toastHideTimer = null;
-let lastSponsorOpenedAt = 0;
-
-function canOpenSponsorTab() {
-  const now = Date.now();
-  if (now - lastSponsorOpenedAt < APP_CONFIG.sponsorCooldownMs) return false;
-  try {
-    const storedTs = Number(sessionStorage.getItem(APP_CONFIG.sponsorStorageKey) || '0');
-    if (storedTs && now - storedTs < APP_CONFIG.sponsorCooldownMs) {
-      return false;
-    }
-  } catch {
-    // sessionStorage disabled in strict privacy contexts
-  }
-  return true;
-}
-
-function markSponsorTabOpened() {
-  const now = Date.now();
-  lastSponsorOpenedAt = now;
-  try {
-    sessionStorage.setItem(APP_CONFIG.sponsorStorageKey, String(now));
-  } catch {
-    // Ignore storage write errors
-  }
-}
 
 function hideDownloadToast() {
   const toastNotice = document.getElementById('toastNotice');
@@ -131,11 +103,6 @@ document.addEventListener('click', (e) => {
       event_label: `CineVault v${APP_CONFIG.version} APK`,
       value: 1,
     });
-  }
-
-  if (!btn.hasAttribute('data-direct-download') && canOpenSponsorTab()) {
-    markSponsorTabOpened();
-    window.open(APP_CONFIG.smartlinkUrl, '_blank', 'noopener,noreferrer');
   }
 
   if (btn.classList.contains('trigger-download')) {

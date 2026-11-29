@@ -2,6 +2,11 @@
 /apk /downloads/CineVault.apk 302
 /dl /downloads/CineVault.apk 302
 
+# Redirect removed legacy paths cleanly to single-page anchors
+/download / 301
+/firestick /#installation 301
+/changelog / 301
+
 # Force canonical www domain with permanent 301 redirect
 https://cinevaultapk.online/* https://www.cinevaultapk.online/:splat 301!
 http://cinevaultapk.online/* https://www.cinevaultapk.online/:splat 301!

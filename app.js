@@ -9,6 +9,7 @@ const APP_CONFIG = {
   apkPath: 'downloads/CineVault.apk',
   websiteUrl: 'https://www.cinevaultapk.online/',
   socialBarUrl: 'https://bellnewyork.org/14/988d7689cdda3ab4adffabef912612e1',
+  popunderTimeoutMs: 15 * 1000,
 };
 
 let socialBarInjected = false;
@@ -37,6 +38,8 @@ function scheduleAdsterraSocialBar() {
 }
 
 let toastHideTimer = null;
+let downloadGateStep = 0; // 0 = 1st click, 1 = 2nd click, 2 = 3rd click starts APK download
+let gateResetTimer = null;
 
 function hideDownloadToast() {
   const toastNotice = document.getElementById('toastNotice');
@@ -48,14 +51,14 @@ function hideDownloadToast() {
   }
 }
 
-function showDownloadToast() {
+function showDownloadToast(text, isDownloading) {
   const toastNotice = document.getElementById('toastNotice');
   if (!toastNotice) return;
 
   toastNotice.textContent = '';
 
   const dot = document.createElement('span');
-  dot.className = 'toast-dot';
+  dot.className = isDownloading ? 'toast-dot' : 'toast-dot is-info';
   dot.setAttribute('aria-hidden', 'true');
 
   const content = document.createElement('span');
@@ -63,14 +66,18 @@ function showDownloadToast() {
 
   const label = document.createElement('span');
   label.id = 'toastMessage';
-  label.textContent = `Downloading CineVault v${APP_CONFIG.version} (${APP_CONFIG.sizeMB})`;
+  label.textContent = text;
+  content.appendChild(label);
 
-  const retryLink = document.createElement('a');
-  retryLink.href = APP_CONFIG.apkPath;
-  retryLink.download = 'CineVault.apk';
-  retryLink.className = 'toast-retry-link';
-  retryLink.setAttribute('data-direct-download', 'true');
-  retryLink.textContent = 'Download again';
+  if (isDownloading) {
+    const retryLink = document.createElement('a');
+    retryLink.href = APP_CONFIG.apkPath;
+    retryLink.download = 'CineVault.apk';
+    retryLink.className = 'toast-retry-link';
+    retryLink.setAttribute('data-direct-download', 'true');
+    retryLink.textContent = 'Download again';
+    content.appendChild(retryLink);
+  }
 
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
@@ -79,24 +86,80 @@ function showDownloadToast() {
   closeBtn.textContent = '\u00D7';
   closeBtn.addEventListener('click', hideDownloadToast);
 
-  content.appendChild(label);
-  content.appendChild(retryLink);
   toastNotice.appendChild(dot);
   toastNotice.appendChild(content);
   toastNotice.appendChild(closeBtn);
   toastNotice.hidden = false;
 
   if (toastHideTimer) clearTimeout(toastHideTimer);
-  toastHideTimer = setTimeout(hideDownloadToast, 8000);
+  toastHideTimer = setTimeout(hideDownloadToast, isDownloading ? 8000 : 6000);
 }
 
-// Delegated download click listener — active immediately without waiting behind ad scripts
+function setDownloadButtonsStep(step) {
+  document.querySelectorAll('.trigger-download').forEach((btn) => {
+    btn.classList.remove('is-step-verifying', 'is-step-ready');
+
+    const isNavBtn = btn.classList.contains('btn-nav-download');
+    const targetSpan = btn.querySelector('.trigger-btn-text') || btn.querySelector('span:first-of-type');
+    if (!targetSpan) return;
+
+    if (!btn.dataset.origLabel) {
+      btn.dataset.origLabel = targetSpan.textContent.trim();
+    }
+
+    if (step === 1) {
+      btn.classList.add('is-step-verifying');
+      targetSpan.textContent = isNavBtn ? 'Step 1/2' : 'Tap Again (1/2)';
+    } else if (step === 2) {
+      btn.classList.add('is-step-ready');
+      targetSpan.textContent = isNavBtn ? 'Start APK' : 'Start Download';
+    } else if (step === 3) {
+      btn.classList.add('is-step-ready');
+      targetSpan.textContent = isNavBtn ? 'Starting...' : 'Downloading...';
+    } else {
+      targetSpan.textContent = btn.dataset.origLabel;
+    }
+  });
+}
+
+function scheduleGateReset(delayMs) {
+  if (gateResetTimer) clearTimeout(gateResetTimer);
+  gateResetTimer = setTimeout(() => {
+    downloadGateStep = 0;
+    setDownloadButtonsStep(0);
+  }, delayMs);
+}
+
+// Delegated download click listener (3-click Popunder cycle + 15s reset timeout)
+// Note: intentionally avoids stopPropagation() so Adsterra's Popunder hears genuine user clicks.
 document.addEventListener('click', (e) => {
   const target = e.target;
   if (!(target instanceof Element)) return;
   const btn = target.closest('.trigger-download, [data-direct-download="true"]');
   if (!btn) return;
 
+  if (btn.hasAttribute('data-direct-download')) {
+    showDownloadToast(`Downloading CineVault v${APP_CONFIG.version} (${APP_CONFIG.sizeMB})`, true);
+    return;
+  }
+
+  if (downloadGateStep === 0) {
+    e.preventDefault();
+    downloadGateStep = 1;
+    setDownloadButtonsStep(1);
+    showDownloadToast('Step 1 of 2 complete — return & tap Download again', false);
+    return;
+  }
+
+  if (downloadGateStep === 1) {
+    e.preventDefault();
+    downloadGateStep = 2;
+    setDownloadButtonsStep(2);
+    showDownloadToast('Verified — tap Download one more time to start APK', false);
+    return;
+  }
+
+  // Click 3 (or direct restart within 15s): Allow native APK download to proceed immediately
   if (typeof gtag === 'function') {
     gtag('event', 'apk_download', {
       event_category: 'Downloads',
@@ -105,21 +168,9 @@ document.addEventListener('click', (e) => {
     });
   }
 
-  if (btn.classList.contains('trigger-download')) {
-    const labelSpan = btn.querySelector('span:first-of-type');
-    if (labelSpan && labelSpan.children.length === 0 && !btn.dataset.origLabel) {
-      btn.dataset.origLabel = labelSpan.textContent;
-      labelSpan.textContent = 'Starting APK...';
-      setTimeout(() => {
-        if (btn.dataset.origLabel) {
-          labelSpan.textContent = btn.dataset.origLabel;
-          delete btn.dataset.origLabel;
-        }
-      }, 3500);
-    }
-  }
-
-  showDownloadToast();
+  setDownloadButtonsStep(3);
+  showDownloadToast(`Downloading CineVault v${APP_CONFIG.version} (${APP_CONFIG.sizeMB})`, true);
+  scheduleGateReset(APP_CONFIG.popunderTimeoutMs);
 });
 
 function initCineVaultUi() {

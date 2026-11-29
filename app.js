@@ -9,9 +9,24 @@ const APP_CONFIG = {
   apkPath: 'downloads/CineVault.apk',
   websiteUrl: 'https://www.cinevaultapk.online/',
   smartlinkUrl: 'https://ardance.org/4/15f68818f84e32dbc91d7753325d58f3',
+  socialBarUrl: 'https://bellnewyork.org/14/988d7689cdda3ab4adffabef912612e1',
   sponsorCooldownMs: 60 * 1000,
   sponsorStorageKey: 'cv_sponsor_ts',
 };
+
+let socialBarInjected = false;
+function scheduleAdsterraSocialBar() {
+  if (socialBarInjected) return;
+  socialBarInjected = true;
+  setTimeout(() => {
+    if (document.querySelector(`script[src="${APP_CONFIG.socialBarUrl}"]`)) return;
+    const s = document.createElement('script');
+    s.async = true;
+    s.setAttribute('data-cfasync', 'false');
+    s.src = APP_CONFIG.socialBarUrl;
+    (document.body || document.documentElement).appendChild(s);
+  }, 1500);
+}
 
 let toastHideTimer = null;
 let lastSponsorOpenedAt = 0;
@@ -430,7 +445,7 @@ function initCineVaultUi() {
   });
 
   // =========================================================================
-  // 4. Inline Clipboard Copy Helper (Fire TV URL)
+  // 4. Shared Clipboard Copy Helper (Fire TV URL, SHA-256 Checksum, etc.)
   // =========================================================================
   async function copyTextInline(text, btn) {
     let copied = false;
@@ -468,9 +483,20 @@ function initCineVaultUi() {
     }
   }
 
+  document.querySelectorAll('[data-copy-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetEl = document.getElementById(btn.dataset.copyTarget);
+      if (!targetEl) return;
+      const rawText = targetEl.textContent.trim();
+      const prefix = btn.dataset.copyPrefix || '';
+      const textToCopy = prefix && !rawText.startsWith('http') ? `${prefix}${rawText}` : rawText;
+      copyTextInline(textToCopy, btn);
+    });
+  });
+
   const copyFirestickBtn = document.getElementById('copyFirestickUrlBtn');
   const firestickUrl = document.getElementById('firestickUrl');
-  if (copyFirestickBtn && firestickUrl) {
+  if (copyFirestickBtn && firestickUrl && !copyFirestickBtn.hasAttribute('data-copy-target')) {
     copyFirestickBtn.addEventListener('click', () => {
       const rawText = firestickUrl.textContent.trim();
       const urlText = rawText.startsWith('http') ? rawText : `https://${rawText}`;
@@ -482,7 +508,7 @@ function initCineVaultUi() {
   // 5. Header Elevation Observer
   // =========================================================================
   const headerWrapper = document.getElementById('headerWrapper');
-  const heroCtaRow = document.querySelector('.hero-cta-row');
+  const heroCtaRow = document.querySelector('.hero-cta-row, .subpage-head');
 
   if (headerWrapper && heroCtaRow && 'IntersectionObserver' in window) {
     const heroObserver = new IntersectionObserver(
@@ -545,7 +571,15 @@ function initCineVaultUi() {
 }
 
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initCineVaultUi, { once: true });
+  document.addEventListener(
+    'DOMContentLoaded',
+    () => {
+      initCineVaultUi();
+      scheduleAdsterraSocialBar();
+    },
+    { once: true }
+  );
 } else {
   initCineVaultUi();
+  scheduleAdsterraSocialBar();
 }

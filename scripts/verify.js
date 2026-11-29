@@ -148,6 +148,24 @@ report('FAQ buttons include aria-controls attributes', hasAriaControlsOnFaq);
 const hasMobileNavAria = html.includes('aria-controls="mobileNavDrawer"');
 report('Mobile navigation toggle includes aria-controls and aria-expanded', hasMobileNavAria);
 
+// 11. Multi-Page Hub Consistency Verification
+const hubPages = ['download.html', 'firestick.html', 'changelog.html'];
+const missingHubPages = hubPages.filter(page => !fs.existsSync(page));
+report('Multi-page hub HTML files exist (download, firestick, changelog)', missingHubPages.length === 0, missingHubPages.join(', '));
+
+const hubVersionSyncOk = hubPages.every(page => {
+  const content = fs.readFileSync(page, 'utf8');
+  return content.includes(`v${expectedVersion}`) && content.includes(expectedSize);
+});
+report(`All multi-page hub pages match v${expectedVersion} and ${expectedSize}`, hubVersionSyncOk);
+
+const downloadHtml = fs.existsSync('download.html') ? fs.readFileSync('download.html', 'utf8') : '';
+report('download.html contains active SHA-256 checksum', downloadHtml.includes(versionJson.sha256));
+
+const sitemap = fs.existsSync('sitemap.xml') ? fs.readFileSync('sitemap.xml', 'utf8') : '';
+const hasAllSitemapUrls = ['/download', '/firestick', '/changelog'].every(u => sitemap.includes(u));
+report('sitemap.xml lists all multi-page hub URLs', hasAllSitemapUrls);
+
 console.log('\n========================================================');
 if (failures === 0) {
   console.log(' OVERALL INTEGRITY: ALL CODE INTEGRATION TESTS PASSED!');

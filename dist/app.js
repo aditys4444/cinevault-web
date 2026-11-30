@@ -133,12 +133,12 @@ function advanceGateFromOverlay(now) {
     downloadGateStep = 1;
     lastGateAdvanceAt = now;
     setDownloadButtonsStep(1);
-    showDownloadToast('Step 1 of 2 complete — return & tap Download again', false);
+    showDownloadToast('Step 1 of 2 done — come back & tap Download again', false);
   } else if (downloadGateStep === 1) {
     downloadGateStep = 2;
     lastGateAdvanceAt = now;
     setDownloadButtonsStep(2);
-    showDownloadToast('Verified — tap Start Download to save APK', false);
+    showDownloadToast('Ready — tap Start Download to save CineVault', false);
   }
 }
 
@@ -267,13 +267,13 @@ function setDownloadButtonsStep(step) {
     }
     if (txt) {
       if (step === 1) {
-        txt.textContent = 'Step 1 of 2 complete \u00B7 Tap Download again';
+        txt.textContent = 'Step 1 of 2 \u00B7 Tap Download again';
       } else if (step === 2) {
-        txt.textContent = 'Verified \u00B7 Tap Start Download for CineVault.apk';
+        txt.textContent = 'Ready \u00B7 Tap Start Download';
       } else if (step === 3) {
-        txt.textContent = 'Download started \u00B7 Check your browser Downloads';
+        txt.textContent = 'Downloading now \u00B7 Check your browser Downloads';
       } else {
-        txt.textContent = 'Official signed APK \u00B7 Direct HTTPS download';
+        txt.textContent = 'Safe & scanned \u00B7 Direct download';
       }
     }
   });

@@ -2098,13 +2098,26 @@ button:focus:not(:focus-visible),
   }
 
   .utility-bars-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
   }
 
+  .tv-sideload-box {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    padding: 18px 22px;
+  }
+
+  .tv-sideload-box .utility-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
   .downloader-code-box {
-    width: 100%;
-    min-width: 0;
+    width: auto;
+    min-width: 300px;
   }
 
   .conversion-bar {

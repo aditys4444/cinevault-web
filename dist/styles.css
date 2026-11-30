@@ -955,7 +955,7 @@ button:focus:not(:focus-visible),
 .aside-telemetry {
   margin-top: 22px;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   border-radius: 12px;
   background-color: rgba(255, 255, 255, 0.025);
   border: 1px solid var(--line-hairline);
@@ -971,7 +971,7 @@ button:focus:not(:focus-visible),
   padding: 12px 6px;
 }
 
-.telemetry-row + .telemetry-row::before {
+.telemetry-row:nth-child(2n)::before {
   content: '';
   position: absolute;
   left: 0;
@@ -979,6 +979,10 @@ button:focus:not(:focus-visible),
   bottom: 22%;
   width: 1px;
   background-color: var(--line-hairline);
+}
+
+.telemetry-row:nth-child(n + 3) {
+  border-top: 1px solid var(--line-hairline);
 }
 
 .telemetry-row dt {
@@ -1273,17 +1277,44 @@ button:focus:not(:focus-visible),
 }
 
 .utility-bars-grid {
-  display: block;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
 }
 
-.tv-sideload-box {
+.tv-sideload-box,
+.apk-verify-box {
+  min-width: 0;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 12px;
   padding: 16px 18px;
   border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   border: 1px solid var(--line-hairline);
+}
+
+.release-notes-box {
+  margin-top: 12px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--line-hairline);
+}
+
+.release-notes-list {
+  margin-top: 10px;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.release-notes-list li::marker {
+  color: var(--sapphire-400);
 }
 
 .utility-head {
@@ -1318,8 +1349,10 @@ button:focus:not(:focus-visible),
 }
 
 .downloader-code-text {
+  min-width: 0;
+  flex: 1;
   font-family: var(--font-mono);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--sapphire-300);
   overflow: hidden;
@@ -2064,14 +2097,14 @@ button:focus:not(:focus-visible),
     padding-right: 0;
   }
 
-  .tv-sideload-box {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+  .utility-bars-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
   }
 
   .downloader-code-box {
-    min-width: 340px;
+    width: 100%;
+    min-width: 0;
   }
 
   .conversion-bar {
@@ -2130,9 +2163,15 @@ button:focus:not(:focus-visible),
     justify-content: space-between;
     text-align: left;
     padding: 10px 0;
+    border-top: none;
     border-bottom: 1px solid var(--line-hairline);
   }
 
+  .telemetry-row:nth-child(n + 3) {
+    border-top: none;
+  }
+
+  .telemetry-row::before,
   .telemetry-row + .telemetry-row::before {
     display: none;
   }

@@ -4,10 +4,10 @@
    ========================================================================== */
 
 :root {
-  --bg-canvas: #050608;
-  --bg-band: #080A0F;
-  --bg-surface: #0D1017;
-  --bg-elevated: #141925;
+  --bg-canvas: #040507;
+  --bg-band: #07090D;
+  --bg-surface: #0C0F16;
+  --bg-elevated: #121722;
 
   --text-high: #F8FAFC;
   --text-secondary: #DBE4F0;
@@ -196,28 +196,9 @@ button:focus:not(:focus-visible),
   gap: 8px;
 }
 
-.btn-nav-telegram {
-  display: none;
-}
-
+.btn-nav-telegram,
 .btn-nav-download {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 34px;
-  padding: 0 13px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
-  border: 1px solid rgba(147, 197, 253, 0.28);
-  color: #FFFFFF;
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: filter 0.15s ease, transform 0.15s ease;
-}
-
-.btn-nav-download:hover {
-  filter: brightness(1.08);
+  display: none;
 }
 
 .btn-mobile-menu-toggle {
@@ -379,11 +360,12 @@ button:focus:not(:focus-visible),
 }
 
 .hero-headline {
-  font-family: var(--font-heading);
-  font-size: clamp(2.1rem, 8.8vw, 3.35rem);
+  font-family: var(--font-condensed);
+  font-size: clamp(2.45rem, 11.4vw, 4.75rem);
   font-weight: 800;
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  line-height: 0.94;
+  letter-spacing: 0.012em;
+  text-transform: uppercase;
   color: var(--text-high);
   margin-bottom: 14px;
 }
@@ -399,8 +381,8 @@ button:focus:not(:focus-visible),
   font-size: 15px;
   line-height: 1.55;
   color: var(--text-muted);
-  margin-bottom: 24px;
-  max-width: 38ch;
+  margin-bottom: 22px;
+  max-width: 36ch;
 }
 
 .hero-cta-row {
@@ -411,7 +393,7 @@ button:focus:not(:focus-visible),
   gap: 10px;
   width: 100%;
   max-width: 340px;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
 }
 
 .hero-download-note {
@@ -419,7 +401,7 @@ button:focus:not(:focus-visible),
   align-items: center;
   justify-content: center;
   gap: 7px;
-  margin-bottom: 16px;
+  margin-bottom: 0;
   font-size: 12.5px;
   line-height: 1.4;
   color: var(--text-muted);
@@ -522,30 +504,6 @@ button:focus:not(:focus-visible),
   border-color: rgba(56, 189, 248, 0.55);
   color: #FFFFFF;
   background-color: rgba(56, 189, 248, 0.08);
-}
-
-.hero-trust-row {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  font-size: 13px;
-  color: var(--text-muted);
-}
-
-.hero-trust-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.hero-trust-item svg {
-  color: #FBBF24;
-}
-
-.hero-trust-sep {
-  color: var(--text-faint);
 }
 
 /* ==========================================================================
@@ -922,11 +880,12 @@ button:focus:not(:focus-visible),
 }
 
 .section-title {
-  font-family: var(--font-heading);
-  font-size: clamp(1.5rem, 4.6vw, 2.25rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.025em;
+  font-family: var(--font-condensed);
+  font-size: clamp(2rem, 6.2vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
   color: var(--text-high);
   margin-bottom: 10px;
 }
@@ -1276,8 +1235,8 @@ button:focus:not(:focus-visible),
 .safety-list {
   list-style: none;
   display: grid;
-  gap: 13px;
-  padding-top: 14px;
+  gap: 14px;
+  padding-top: 16px;
   border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
@@ -1285,7 +1244,7 @@ button:focus:not(:focus-visible),
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 10px;
-  align-items: start;
+  align-items: center;
 }
 
 .safety-check {
@@ -1300,22 +1259,13 @@ button:focus:not(:focus-visible),
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: 2px;
 }
 
 .safety-list strong {
   display: block;
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   color: var(--text-high);
-  margin-bottom: 1px;
-}
-
-.safety-list span {
-  display: block;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-muted);
 }
 
 .step-body code,
@@ -1334,8 +1284,7 @@ button:focus:not(:focus-visible),
   gap: 12px;
 }
 
-.tv-sideload-box,
-.apk-verify-box {
+.tv-sideload-box {
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -1345,28 +1294,6 @@ button:focus:not(:focus-visible),
   border-radius: var(--radius-md);
   background-color: var(--bg-surface);
   border: 1px solid var(--line-hairline);
-}
-
-.release-notes-box {
-  margin-top: 12px;
-  padding: 16px 18px;
-  border-radius: var(--radius-md);
-  background-color: var(--bg-surface);
-  border: 1px solid var(--line-hairline);
-}
-
-.release-notes-list {
-  margin-top: 10px;
-  padding-left: 18px;
-  display: grid;
-  gap: 6px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--text-muted);
-}
-
-.release-notes-list li::marker {
-  color: var(--sapphire-400);
 }
 
 .utility-head {
@@ -1661,43 +1588,28 @@ button:focus:not(:focus-visible),
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   text-align: center;
   max-width: 620px;
   margin: 0 auto;
-  padding: 12px 0;
-}
-
-.conversion-icon-wrap {
-  width: 72px;
-  height: 72px;
-  border-radius: 18px;
-  padding: 4px;
-  background: linear-gradient(145deg, rgba(56, 189, 248, 0.26), rgba(37, 99, 235, 0.08));
-  box-shadow: 0 14px 36px rgba(37, 99, 235, 0.28);
-}
-
-.conversion-app-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 14px;
+  padding: 16px 0;
 }
 
 .conversion-title {
-  font-family: var(--font-heading);
-  font-size: clamp(1.85rem, 6.5vw, 2.75rem);
+  font-family: var(--font-condensed);
+  font-size: clamp(2.55rem, 10.5vw, 4.1rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  line-height: 0.96;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
   color: var(--text-high);
-  line-height: 1.08;
-  margin-top: -4px;
 }
 
 .conversion-sub {
   font-size: 15px;
   line-height: 1.5;
   color: var(--text-muted);
-  max-width: 42ch;
+  max-width: 40ch;
 }
 
 .conversion-safe-pill {
@@ -1746,7 +1658,7 @@ button:focus:not(:focus-visible),
 }
 
 .official-footer {
-  padding: 28px 0 32px;
+  padding: 26px 0 30px;
   background-color: var(--bg-canvas);
 }
 
@@ -1755,14 +1667,14 @@ button:focus:not(:focus-visible),
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
   text-align: center;
 }
 
 .footer-brand {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
 }
 
 .footer-brand-logo-horizontal {
@@ -1790,12 +1702,6 @@ button:focus:not(:focus-visible),
 
 .footer-link:hover {
   color: var(--text-high);
-}
-
-.footer-version-tag {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: var(--text-faint);
 }
 
 /* ==========================================================================
@@ -2017,6 +1923,16 @@ button:focus:not(:focus-visible),
     border-color: var(--line-strong);
   }
 
+  .btn-nav-download {
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    border: 1px solid rgba(147, 197, 253, 0.28);
+    color: #FFFFFF;
+  }
+
+  .btn-nav-download:hover {
+    filter: brightness(1.08);
+  }
+
   .btn-mobile-menu-toggle,
   .mobile-nav-drawer {
     display: none;
@@ -2042,7 +1958,7 @@ button:focus:not(:focus-visible),
 
   .hero-description {
     font-size: 16px;
-    max-width: 44ch;
+    max-width: 40ch;
     margin-bottom: 26px;
   }
 
@@ -2052,13 +1968,9 @@ button:focus:not(:focus-visible),
     margin-bottom: 14px;
   }
 
-  .hero-download-note,
-  .hero-trust-row {
-    justify-content: flex-start;
-  }
-
   .hero-download-note {
-    margin-bottom: 22px;
+    justify-content: flex-start;
+    margin-bottom: 0;
   }
 
   .btn-hero-download {
@@ -2073,10 +1985,6 @@ button:focus:not(:focus-visible),
 
   .faq-intro {
     text-align: left;
-  }
-
-  .faq-intro .section-subtitle {
-    margin-inline: 0;
   }
 
   .cv-phone-chassis {
@@ -2141,7 +2049,7 @@ button:focus:not(:focus-visible),
   }
 
   .footer-nav-links {
-    justify-content: center;
+    justify-content: flex-end;
   }
 }
 
@@ -2155,12 +2063,14 @@ button:focus:not(:focus-visible),
 
 @media (min-width: 960px) {
   .bento-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
+    max-width: 900px;
+    margin: 0 auto;
   }
 
   .bento-card {
-    padding: 24px 22px;
+    padding: 26px 24px;
   }
 
   .faq-layout {

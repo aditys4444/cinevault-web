@@ -67,12 +67,12 @@ function scheduleAdsterraSocialBar() {
     (document.body || document.documentElement).appendChild(s);
   }
   function onScrollTrigger() {
-    if (window.scrollY > 40) {
+    if (window.scrollY > 180) {
       setTimeout(inject, 150);
     }
   }
   window.addEventListener('scroll', onScrollTrigger, { passive: true });
-  setTimeout(inject, 1500);
+  setTimeout(inject, 3800);
 }
 
 let toastHideTimer = null;
@@ -273,7 +273,7 @@ function setDownloadButtonsStep(step) {
       } else if (step === 3) {
         txt.textContent = 'Downloading now \u00B7 Check your browser Downloads';
       } else {
-        txt.textContent = 'Safe & scanned \u00B7 Direct download';
+        txt.textContent = '4.9 \u2605 \u00B7 630+ Live TV \u00B7 Safe APK';
       }
     }
   });

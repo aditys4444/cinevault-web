@@ -179,7 +179,7 @@
   <link rel="manifest" href="/site.webmanifest?v=3.2.5">
   <meta name="theme-color" content="#08090C">
 
-  <link rel="stylesheet" href="styles.css?v=16.0.0">
+  <link rel="stylesheet" href="styles.css?v=17.0.0">
   <script async src="app.js?v=8.0.0"></script>
 </head>
 <body>
@@ -192,7 +192,7 @@
       <a href="/" class="nav-brand" title="CineVault Official">
         <picture>
           <source srcset="assets/logo-horizontal-nav.webp?v=3.2.5" type="image/webp">
-          <img src="assets/logo-horizontal.png?v=3.2.5" alt="CineVault" class="nav-brand-logo-horizontal" height="26" width="96" decoding="async">
+          <img src="assets/logo-horizontal.png?v=3.2.5" alt="CineVault" class="nav-brand-logo-horizontal" height="24" width="89" loading="eager" decoding="sync">
         </picture>
       </a>
 
@@ -254,24 +254,23 @@
         <div class="hero-grid">
           <div class="hero-content">
             <p class="hero-eyebrow nowrap">
-              <span data-app-version>v3.2.5</span>
-              <span class="eyebrow-sep" aria-hidden="true">/</span>
-              <span data-app-size>5.2 MB</span>
-              <span class="eyebrow-sep" aria-hidden="true">/</span>
-              <span>Android 7.0+</span>
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              <span>CineVault <span data-app-version>v3.2.5</span></span>
+              <span class="eyebrow-sep" aria-hidden="true">&middot;</span>
+              <span>Android &amp; TV</span>
             </p>
 
             <h1 class="hero-headline">
-              CineVault APK for Android &amp; TV.
+              CineVault APK<br><span class="hero-accent">Stream Without Ads.</span>
             </h1>
 
             <p class="hero-description">
-              Watch movies, web series, and 630+ live TV channels in one small 5.2 MB app &mdash; no login, no in-app ads.
+              Watch movies, web series, offline downloads, and 630+ live TV channels in one light 5.2 MB app — free with no login.
             </p>
 
             <div class="hero-cta-row">
               <a href="downloads/CineVault.apk" download="CineVault.apk" class="btn-hero-download trigger-download" title="Download CineVault APK for Android">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                   <polyline points="7 10 12 15 17 10"/>
                   <line x1="12" y1="15" x2="12" y2="3"/>
@@ -281,11 +280,11 @@
               </a>
 
               <a href="https://telegram.me/+0nZRFagm4wU1MDll" target="_blank" rel="noopener" class="btn-hero-telegram" title="Join CineVault Telegram Channel">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
                   <path d="m22 2-7 20-4-9-9-4Z"/>
                   <path d="M22 2 11 13"/>
                 </svg>
-                <span class="nowrap">Telegram</span>
+                <span class="nowrap">Join Telegram</span>
               </a>
             </div>
 
@@ -294,23 +293,15 @@
               <span class="download-note-text">Safe &amp; scanned &middot; Direct download</span>
             </p>
 
-            <div class="hero-specs-strip" aria-label="App details">
-              <div class="spec-cell">
-                <span class="spec-label">Version</span>
-                <span class="spec-val" data-app-version>v3.2.5</span>
-              </div>
-              <div class="spec-cell">
-                <span class="spec-label">Channels</span>
-                <span class="spec-val">630+ Live</span>
-              </div>
-              <div class="spec-cell">
-                <span class="spec-label">Downloads</span>
-                <span class="spec-val">Offline</span>
-              </div>
-              <div class="spec-cell">
-                <span class="spec-label">Ads</span>
-                <span class="spec-val">None</span>
-              </div>
+            <div class="hero-trust-row" aria-label="App highlights">
+              <span class="hero-trust-item">
+                <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>4.9 Rating</span>
+              </span>
+              <span class="hero-trust-sep" aria-hidden="true">&middot;</span>
+              <span class="hero-trust-item">630+ Live TV</span>
+              <span class="hero-trust-sep" aria-hidden="true">&middot;</span>
+              <span class="hero-trust-item">Free Forever</span>
             </div>
           </div>
 
@@ -433,81 +424,77 @@
     <!-- 2. Features -->
     <section class="section-features" id="features">
       <div class="section-container">
-        <div class="features-layout">
-          <div class="features-aside">
-            <span class="section-kicker">Features</span>
-            <h2 class="section-title">Simple, fast, and easy to use.</h2>
-            <p class="section-subtitle">
-              Works smoothly on Android phones, tablets, Google TV, and Fire TV.
-            </p>
-            <dl class="aside-telemetry">
-              <div class="telemetry-row">
-                <dt>App size</dt>
-                <dd data-app-size>5.2 MB</dd>
-              </div>
-              <div class="telemetry-row">
-                <dt>Android needed</dt>
-                <dd>7.0+</dd>
-              </div>
-              <div class="telemetry-row">
-                <dt>Login needed</dt>
-                <dd>No</dd>
-              </div>
-              <div class="telemetry-row">
-                <dt>Live channels</dt>
-                <dd>630+</dd>
-              </div>
-            </dl>
+        <div class="section-head-center">
+          <span class="section-kicker">Features</span>
+          <h2 class="section-title">Everything you want in one app</h2>
+          <p class="section-subtitle">
+            Works smoothly on Android phones, tablets, Google TV, and Amazon Fire TV.
+          </p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="bento-card">
+            <div class="bento-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                <polygon points="6 3 20 12 6 21 6 3"/>
+              </svg>
+            </div>
+            <h3 class="bento-title">HD &amp; 4K Player</h3>
+            <p class="bento-body">Pick video quality, turn on subtitles, or speed up and slow down playback anytime.</p>
           </div>
 
-          <div class="bento-grid">
-            <div class="bento-card">
-              <div class="bento-head">
-                <span class="bento-num">01</span>
-                <h3 class="bento-title">HD &amp; 4K Player</h3>
-              </div>
-              <p class="bento-body">Pick video quality, turn on subtitles, or speed up and slow down videos.</p>
+          <div class="bento-card">
+            <div class="bento-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                <rect width="20" height="14" x="2" y="7" rx="2"/>
+                <polyline points="17 2 12 7 7 2"/>
+              </svg>
             </div>
+            <h3 class="bento-title">630+ Live TV Channels</h3>
+            <p class="bento-body">News, movies, sports, kids, and music in Hindi, English, Tamil, Telugu, and more.</p>
+          </div>
 
-            <div class="bento-card">
-              <div class="bento-head">
-                <span class="bento-num">02</span>
-                <h3 class="bento-title">630+ Live TV Channels</h3>
-              </div>
-              <p class="bento-body">News, movies, sports, kids, and music in Hindi, English, Tamil, Telugu, and more.</p>
+          <div class="bento-card">
+            <div class="bento-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
             </div>
+            <h3 class="bento-title">Download &amp; Watch Offline</h3>
+            <p class="bento-body">Save full movies or episodes directly to your phone for flights, commutes, and travel.</p>
+          </div>
 
-            <div class="bento-card">
-              <div class="bento-head">
-                <span class="bento-num">03</span>
-                <h3 class="bento-title">Download &amp; Watch Offline</h3>
-              </div>
-              <p class="bento-body">Save movies or episodes directly to your phone for flights and travel.</p>
+          <div class="bento-card">
+            <div class="bento-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                <path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/>
+              </svg>
             </div>
+            <h3 class="bento-title">Easy Screen Controls</h3>
+            <p class="bento-body">Swipe screen edges for brightness and volume, or double-tap to skip forward and back.</p>
+          </div>
 
-            <div class="bento-card">
-              <div class="bento-head">
-                <span class="bento-num">04</span>
-                <h3 class="bento-title">Easy Screen Controls</h3>
-              </div>
-              <p class="bento-body">Swipe edges for brightness and volume, or double-tap to skip forward and back.</p>
+          <div class="bento-card">
+            <div class="bento-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+              </svg>
             </div>
+            <h3 class="bento-title">Tiny <span class="nowrap" data-app-size>5.2 MB</span> App</h3>
+            <p class="bento-body">Downloads in seconds, takes almost no space, and runs fast even on older phones.</p>
+          </div>
 
-            <div class="bento-card">
-              <div class="bento-head">
-                <span class="bento-num">05</span>
-                <h3 class="bento-title">Small <span class="nowrap" data-app-size>5.2 MB</span> File</h3>
-              </div>
-              <p class="bento-body">Installs in seconds, uses very little storage, and runs smoothly on older phones.</p>
+          <div class="bento-card">
+            <div class="bento-icon-box" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                <path d="m9 12 2 2 4-4"/>
+              </svg>
             </div>
-
-            <div class="bento-card">
-              <div class="bento-head">
-                <span class="bento-num">06</span>
-                <h3 class="bento-title">No Login or Video Ads</h3>
-              </div>
-              <p class="bento-body">Open the app and press play. No sign-up, OTP, or pre-roll video ads.</p>
-            </div>
+            <h3 class="bento-title">No Login or Video Ads</h3>
+            <p class="bento-body">Open and watch right away. No sign-up, no phone number, and zero pre-roll video ads.</p>
           </div>
         </div>
       </div>
@@ -598,37 +585,77 @@
       </div>
     </section>
 
-    <!-- 4. Installation & Fire TV Shortcut -->
+    <!-- 4. Installation, Safety & Fire TV Shortcut -->
     <section class="install-section" id="installation">
       <div class="section-container">
-        <div class="section-head-left">
+        <div class="section-head-center">
           <span class="section-kicker">How to Install</span>
           <h2 class="section-title">Ready in less than a minute</h2>
           <p class="section-subtitle">Works on Android phones, tablets, Google TV, and Amazon Fire TV Stick.</p>
         </div>
 
-        <div class="steps-grid">
-          <div class="step-card">
-            <span class="step-num">01</span>
-            <div class="step-content">
-              <h3 class="step-title">Download the file</h3>
-              <p class="step-body">Tap Download above to save the <span class="nowrap" data-app-size>5.2 MB</span> CineVault APK file to your phone.</p>
+        <div class="install-split">
+          <div class="steps-grid">
+            <div class="step-card">
+              <span class="step-num">01</span>
+              <div class="step-content">
+                <h3 class="step-title">Download the file</h3>
+                <p class="step-body">Tap Download to save the <span class="nowrap" data-app-size>5.2 MB</span> CineVault APK file to your device.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <span class="step-num">02</span>
+              <div class="step-content">
+                <h3 class="step-title">Allow browser install</h3>
+                <p class="step-body">Open the downloaded file and turn on <em>Allow from this source</em> when Android asks.</p>
+              </div>
+            </div>
+            <div class="step-card">
+              <span class="step-num">03</span>
+              <div class="step-content">
+                <h3 class="step-title">Open and watch</h3>
+                <p class="step-body">Tap Install and open CineVault. If you have a very old version (v3.1.0 or older), uninstall it once first.</p>
+              </div>
             </div>
           </div>
-          <div class="step-card">
-            <span class="step-num">02</span>
-            <div class="step-content">
-              <h3 class="step-title">Allow browser install</h3>
-              <p class="step-body">Open the downloaded file and turn on <em>Allow from this source</em> when Android asks.</p>
+
+          <aside class="safety-card" aria-label="App safety verification">
+            <div class="safety-card-head">
+              <span class="safety-shield" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </span>
+              <div>
+                <span class="safety-kicker">Verified Safe</span>
+                <h3 class="safety-title">Clean Android APK</h3>
+              </div>
             </div>
-          </div>
-          <div class="step-card">
-            <span class="step-num">03</span>
-            <div class="step-content">
-              <h3 class="step-title">Open and watch</h3>
-              <p class="step-body">Tap Install and open CineVault. If you have a very old version (v3.1.0 or older), uninstall it once first.</p>
-            </div>
-          </div>
+            <ul class="safety-list">
+              <li>
+                <span class="safety-check" aria-hidden="true">&#10003;</span>
+                <div>
+                  <strong>No malware or spyware</strong>
+                  <span>Clean package tested before every release.</span>
+                </div>
+              </li>
+              <li>
+                <span class="safety-check" aria-hidden="true">&#10003;</span>
+                <div>
+                  <strong>No login or tracking</strong>
+                  <span>No phone number, email, or account required.</span>
+                </div>
+              </li>
+              <li>
+                <span class="safety-check" aria-hidden="true">&#10003;</span>
+                <div>
+                  <strong>No root required</strong>
+                  <span>Works on Android 7.0+ phones and TVs.</span>
+                </div>
+              </li>
+            </ul>
+          </aside>
         </div>
 
         <div class="utility-bars-grid" id="security">
@@ -757,22 +784,30 @@
       </div>
     </section>
 
-    <!-- 6. Closing Release Band -->
+    <!-- 6. Closing Release Stage -->
     <section class="conversion-section" id="download">
       <div class="section-container">
         <div class="conversion-bar">
-          <div class="conversion-head">
-            <img src="assets/cinevault_app_icon.png?v=3.2.5" alt="CineVault App Icon" width="56" height="56" class="conversion-app-icon" loading="eager" decoding="async">
-            <div class="conversion-copy">
-              <h2 class="conversion-title">Download CineVault</h2>
-              <p class="conversion-sub"><span class="nowrap" data-app-version>v3.2.5</span> &middot; <span class="nowrap" data-app-size>5.2 MB</span> &middot; Android 7.0+</p>
-            </div>
+          <div class="conversion-icon-wrap">
+            <img src="assets/cinevault_app_icon.png?v=3.2.5" alt="CineVault App Icon" width="64" height="64" class="conversion-app-icon" loading="eager" decoding="async">
           </div>
+
+          <span class="section-kicker">Get the App</span>
+          <h2 class="conversion-title">Start Watching Free</h2>
+          <p class="conversion-sub">Movies, series, and 630+ live TV channels with no login and no in-app ads.</p>
+
+          <p class="conversion-safe-pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span class="nowrap">Safe APK &middot; <span data-app-version>v3.2.5</span> &middot; <span data-app-size>5.2 MB</span> &middot; Android 7.0+</span>
+          </p>
 
           <div class="conversion-actions">
             <div class="conversion-btn-row">
               <a href="downloads/CineVault.apk" download="CineVault.apk" class="btn-hero-download trigger-download" title="Download CineVault APK for Android">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="17" height="17" aria-hidden="true">
                   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                   <polyline points="7 10 12 15 17 10"/>
                   <line x1="12" y1="15" x2="12" y2="3"/>
@@ -782,7 +817,11 @@
               </a>
 
               <a href="https://telegram.me/+0nZRFagm4wU1MDll" target="_blank" rel="noopener" class="btn-hero-telegram" title="Join CineVault Telegram Channel">
-                <span class="nowrap">Telegram</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true">
+                  <path d="m22 2-7 20-4-9-9-4Z"/>
+                  <path d="M22 2 11 13"/>
+                </svg>
+                <span class="nowrap">Join Telegram</span>
               </a>
             </div>
             <p class="conversion-download-note">

@@ -10,45 +10,9 @@ const APP_CONFIG = {
   websiteUrl: 'https://www.cinevaultapk.online/',
   smartlinkUrl: 'https://ardance.org/4/15f68818f84e32dbc91d7753325d58f3',
   popunderKey: '6200c6b187e02f7a5a068d645a95210d',
-  bannerDesktopKey: 'f88229fa0cca48c90382ab3e14ec83ce',
-  bannerMobileKey: 'c2b8c33bb9accd3d109016d15ec61937',
   socialBarUrl: 'https://bellnewyork.org/14/988d7689cdda3ab4adffabef912612e1',
   popunderTimeoutMs: 15 * 1000,
 };
-
-let bannerInitStarted = false;
-function initBannerPlacements() {
-  if (bannerInitStarted) return;
-  const topSlot = document.getElementById('adBannerSlot');
-  if (!topSlot) return;
-  bannerInitStarted = true;
-
-  const isDesktop = window.innerWidth >= 768;
-  const secondarySlot = document.getElementById('adBannerSlotSecondary');
-
-  function mountBannerZone(container, key, width, height, onDone) {
-    window.atOptions = { key, format: 'iframe', height, width, params: {} };
-    const s = document.createElement('script');
-    s.async = true;
-    s.setAttribute('data-cfasync', 'false');
-    s.src = `https://bellnewyork.org/22/${key}`;
-    if (typeof onDone === 'function') {
-      s.onload = onDone;
-      s.onerror = onDone;
-    }
-    container.appendChild(s);
-  }
-
-  if (isDesktop) {
-    mountBannerZone(topSlot, APP_CONFIG.bannerDesktopKey, 728, 90, () => {
-      if (secondarySlot) {
-        mountBannerZone(secondarySlot, APP_CONFIG.bannerMobileKey, 300, 250);
-      }
-    });
-  } else {
-    mountBannerZone(topSlot, APP_CONFIG.bannerMobileKey, 300, 250);
-  }
-}
 
 let socialBarInjected = false;
 function scheduleAdsterraSocialBar() {
@@ -67,12 +31,12 @@ function scheduleAdsterraSocialBar() {
     (document.body || document.documentElement).appendChild(s);
   }
   function onScrollTrigger() {
-    if (window.scrollY > 180) {
+    if (window.scrollY > 90) {
       setTimeout(inject, 150);
     }
   }
   window.addEventListener('scroll', onScrollTrigger, { passive: true });
-  setTimeout(inject, 3800);
+  setTimeout(inject, 2000);
 }
 
 let toastHideTimer = null;
@@ -787,14 +751,12 @@ if (document.readyState === 'loading') {
   document.addEventListener(
     'DOMContentLoaded',
     () => {
-      initBannerPlacements();
       initCineVaultUi();
       scheduleAdsterraSocialBar();
     },
     { once: true }
   );
 } else {
-  initBannerPlacements();
   initCineVaultUi();
   scheduleAdsterraSocialBar();
 }

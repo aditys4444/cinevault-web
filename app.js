@@ -40,7 +40,7 @@ function scheduleAdsterraSocialBar() {
 }
 
 let toastHideTimer = null;
-let downloadGateStep = 0; // 0 = 1st click, 1 = 2nd click, 2 = 3rd click starts APK download
+let downloadGateStep = 0; // 0 = 1st click opens 1 ad tab, 1 = 2nd click starts APK download
 let gateResetTimer = null;
 let lastGateAdvanceAt = 0;
 let overlayPressState = null;
@@ -91,18 +91,41 @@ function findTriggerButtonAtPoint(x, y) {
   return null;
 }
 
+function completeApkDownload(now, triggerNativeFallback = false) {
+  if (typeof gtag === 'function') {
+    gtag('event', 'apk_download', {
+      event_category: 'Downloads',
+      event_label: `CineVault v${APP_CONFIG.version} APK`,
+      value: 1,
+    });
+  }
+
+  downloadGateStep = 2;
+  lastGateAdvanceAt = now;
+  setDownloadButtonsStep(2);
+  showDownloadToast(`Downloading CineVault v${APP_CONFIG.version} (${APP_CONFIG.sizeMB})`, true);
+  scheduleGateReset(APP_CONFIG.popunderTimeoutMs);
+
+  if (triggerNativeFallback) {
+    const a = document.createElement('a');
+    a.href = APP_CONFIG.apkPath;
+    a.download = 'CineVault.apk';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+}
+
 function advanceGateFromOverlay(now) {
   if (now - lastGateAdvanceAt < 450) return;
   if (downloadGateStep === 0) {
     downloadGateStep = 1;
     lastGateAdvanceAt = now;
     setDownloadButtonsStep(1);
-    showDownloadToast('Step 1 of 2 done — come back & tap Download again', false);
-  } else if (downloadGateStep === 1) {
-    downloadGateStep = 2;
-    lastGateAdvanceAt = now;
-    setDownloadButtonsStep(2);
     showDownloadToast('Ready — tap Start Download to save CineVault', false);
+  } else if (downloadGateStep === 1) {
+    completeApkDownload(now, true);
   }
 }
 
@@ -208,12 +231,9 @@ function setDownloadButtonsStep(step) {
     }
 
     if (step === 1) {
-      btn.classList.add('is-step-verifying');
-      targetSpan.textContent = isNavBtn ? 'Step 1/2' : 'Tap Again (1/2)';
-    } else if (step === 2) {
       btn.classList.add('is-step-ready');
       targetSpan.textContent = isNavBtn ? 'Start APK' : 'Start Download';
-    } else if (step === 3) {
+    } else if (step === 2) {
       btn.classList.add('is-step-ready');
       targetSpan.textContent = isNavBtn ? 'Starting...' : 'Downloading...';
     } else {
@@ -226,15 +246,12 @@ function setDownloadButtonsStep(step) {
     const txt = note.querySelector('.download-note-text');
     if (dot) {
       dot.classList.remove('is-step-verifying', 'is-step-ready');
-      if (step === 1) dot.classList.add('is-step-verifying');
-      if (step === 2 || step === 3) dot.classList.add('is-step-ready');
+      if (step === 1 || step === 2) dot.classList.add('is-step-ready');
     }
     if (txt) {
       if (step === 1) {
-        txt.textContent = 'Step 1 of 2 \u00B7 Tap Download again';
-      } else if (step === 2) {
         txt.textContent = 'Ready \u00B7 Tap Start Download';
-      } else if (step === 3) {
+      } else if (step === 2) {
         txt.textContent = 'Downloading now \u00B7 Check your browser Downloads';
       } else {
         txt.textContent = '4.9 \u2605 \u00B7 630+ Live TV \u00B7 Safe APK';
@@ -251,10 +268,10 @@ function scheduleGateReset(delayMs) {
   }, delayMs);
 }
 
-// Capture-phase delegated download click listener:
-// 1) Syncs cleanly when Adsterra's transparent `--rdata` overlay intercepts a click over Download APK.
-// 2) Uses Popunder natively when armed, and falls back to Smartlink on Step 2 if Popunder already hit its per-page/delay cap.
-// 3) Avoids stopPropagation() so Adsterra's Popunder hears genuine user clicks.
+// Capture-phase delegated download click listener (2-tap Option B flow):
+// 1) Click 1 uses Popunder (or Smartlink fallback if Popunder is already cookie-capped) once, then unlocks Start Download.
+// 2) Click 2 immediately starts the direct CineVault.apk download without opening a second ad tab.
+// 3) Avoids stopPropagation() so Adsterra's Popunder hears genuine user Click 1.
 document.addEventListener(
   'click',
   (e) => {
@@ -294,29 +311,8 @@ document.addEventListener(
       return;
     }
 
-    if (downloadGateStep === 1) {
-      e.preventDefault();
-      if (hasPopunderCookieLock() && !hasPopunderOverlay()) {
-        openSmartlinkTab();
-      }
-      advanceGateFromOverlay(now);
-      return;
-    }
-
-    // Click 3: Allow native APK download to proceed immediately
-    if (typeof gtag === 'function') {
-      gtag('event', 'apk_download', {
-        event_category: 'Downloads',
-        event_label: `CineVault v${APP_CONFIG.version} APK`,
-        value: 1,
-      });
-    }
-
-    downloadGateStep = 3;
-    lastGateAdvanceAt = now;
-    setDownloadButtonsStep(3);
-    showDownloadToast(`Downloading CineVault v${APP_CONFIG.version} (${APP_CONFIG.sizeMB})`, true);
-    scheduleGateReset(APP_CONFIG.popunderTimeoutMs);
+    // Click 2: Allow native APK download to proceed immediately
+    completeApkDownload(now, false);
   },
   true
 );

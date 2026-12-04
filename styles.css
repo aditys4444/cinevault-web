@@ -141,7 +141,7 @@ button:focus:not(:focus-visible),
   position: sticky;
   top: 0;
   z-index: 90;
-  background-color: rgba(5, 6, 8, 0.96);
+  background-color: #050608;
   border-bottom: 1px solid var(--line-hairline);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
@@ -977,8 +977,6 @@ button:focus:not(:focus-visible),
    ========================================================================== */
 
 .showcase-section {
-  content-visibility: auto;
-  contain-intrinsic-size: 640px;
   padding: 60px 0;
   background-color: var(--bg-canvas);
   border-bottom: 1px solid var(--line-hairline);
@@ -1070,8 +1068,10 @@ button:focus:not(:focus-visible),
 }
 
 .showcase-screen-img {
+  display: block;
   width: 100%;
-  aspect-ratio: 824 / 1784;
+  aspect-ratio: 9 / 20;
+  height: auto;
   object-fit: cover;
 }
 

@@ -39,22 +39,18 @@ function scheduleAdsterraSocialBar() {
   setTimeout(inject, 2000);
 }
 
-let downloadGateStep = 0; // 0 = 1st click opens 1 ad tab, 1 = 2nd click starts APK download
+let downloadGateStep = 0; // 0 = 1st click opens ad, 1 = 2nd click starts APK download
 let gateResetTimer = null;
 let lastGateAdvanceAt = 0;
-let lastSmartlinkAt = 0;
+let lastAdTriggeredAt = 0;
 let overlayPressState = null;
-
-function hasPopunderCookieLock() {
-  const cookies = document.cookie || '';
-  return (
-    cookies.includes(`pp_sub_${APP_CONFIG.popunderKey}=`) ||
-    cookies.includes(`pp_delay_${APP_CONFIG.popunderKey}=`)
-  );
-}
 
 function hasPopunderOverlay() {
   return !!document.querySelector('[style*="--rdata"]');
+}
+
+function canTriggerAd(now) {
+  return now - lastAdTriggeredAt >= APP_CONFIG.popunderTimeoutMs;
 }
 
 function isAdsterraOverlayTarget(el) {
@@ -131,12 +127,13 @@ function completeApkDownload(now, triggerNativeFallback = false) {
 }
 
 function openSmartlinkTab(now) {
-  if (now - lastSmartlinkAt < APP_CONFIG.popunderTimeoutMs) return;
-  lastSmartlinkAt = now;
+  if (!canTriggerAd(now)) return false;
+  lastAdTriggeredAt = now;
   try {
     window.open(APP_CONFIG.smartlinkUrl, '_blank', 'noopener,noreferrer');
+    return true;
   } catch {
-    // Ignore restricted popup environments
+    return false;
   }
 }
 
@@ -145,6 +142,7 @@ function advanceGateFromOverlay(now) {
   if (downloadGateStep === 0) {
     downloadGateStep = 1;
     lastGateAdvanceAt = now;
+    lastAdTriggeredAt = now;
   } else {
     completeApkDownload(now, true);
   }
@@ -154,9 +152,12 @@ function recordOverlayPress(e) {
   const target = e.target;
   if (!(target instanceof Element) || !isAdsterraOverlayTarget(target)) return;
   const { x, y } = extractEventPoint(e);
-  if (findTriggerButtonAtPoint(x, y)) {
-    overlayPressState = { ts: Date.now(), x, y };
-  }
+  overlayPressState = {
+    ts: Date.now(),
+    x,
+    y,
+    overDownloadBtn: !!findTriggerButtonAtPoint(x, y),
+  };
 }
 
 function resolveOverlayRelease(e) {
@@ -166,9 +167,11 @@ function resolveOverlayRelease(e) {
   overlayPressState = null;
   if (now - state.ts > 1800) return;
   const { x, y } = extractEventPoint(e);
-  const hitRelease = findTriggerButtonAtPoint(x, y) || findTriggerButtonAtPoint(state.x, state.y);
-  if (hitRelease) {
+  const hitDownload = state.overDownloadBtn || !!findTriggerButtonAtPoint(x, y) || !!findTriggerButtonAtPoint(state.x, state.y);
+  if (hitDownload) {
     advanceGateFromOverlay(now);
+  } else {
+    lastAdTriggeredAt = now;
   }
 }
 
@@ -177,9 +180,10 @@ document.addEventListener('touchstart', recordOverlayPress, { capture: true, pas
 document.addEventListener('mouseup', resolveOverlayRelease, true);
 document.addEventListener('touchend', resolveOverlayRelease, { capture: true, passive: true });
 
-// Capture-phase delegated download click listener (clean silent 2-tap ad flow):
-// 1) Click 1 lets Popunder / Smartlink open once without changing button colors/labels or showing any bottom popup.
-// 2) When the user returns and clicks Download again (Click 2), native CineVault.apk download starts cleanly across all devices.
+// Capture-phase site-wide click listener with shared 15s ad cooldown:
+// - Clicking anywhere on the site triggers an ad if 15s cooldown has passed and no --rdata popunder overlay handled it.
+// - Never changes button colors/labels and never displays any bottom popup.
+// - Download button Tap 1 opens ad -> returning Tap 2 starts native CineVault.apk download across all devices.
 document.addEventListener(
   'click',
   (e) => {
@@ -192,29 +196,37 @@ document.addEventListener(
       const underlyingBtn = findTriggerButtonAtPoint(e.clientX, e.clientY);
       if (underlyingBtn) {
         advanceGateFromOverlay(now);
+      } else {
+        lastAdTriggeredAt = now;
       }
       return;
     }
 
     const btn = target.closest('.trigger-download');
-    if (!btn) return;
-
-    if (now - lastGateAdvanceAt < 450) {
-      e.preventDefault();
-      return;
-    }
-
-    if (downloadGateStep === 0) {
-      e.preventDefault();
-      if (hasPopunderCookieLock() && !hasPopunderOverlay()) {
-        openSmartlinkTab(now);
+    if (btn) {
+      if (now - lastGateAdvanceAt < 450) {
+        e.preventDefault();
+        return;
       }
-      advanceGateFromOverlay(now);
+
+      if (downloadGateStep === 0 && (hasPopunderOverlay() || canTriggerAd(now))) {
+        e.preventDefault();
+        if (!hasPopunderOverlay()) {
+          openSmartlinkTab(now);
+        }
+        advanceGateFromOverlay(now);
+        return;
+      }
+
+      // Tap 2 (or Tap 1 if site-wide 15s ad cooldown already fired within the last 15s): download APK natively
+      completeApkDownload(now, false);
       return;
     }
 
-    // Click 2 (or follow-up tap within cooldown window): Allow native APK download to proceed immediately
-    completeApkDownload(now, false);
+    // Any other click anywhere on the website triggers Smartlink if Popunder overlay isn't active and 15s cooldown elapsed
+    if (!hasPopunderOverlay() && canTriggerAd(now)) {
+      openSmartlinkTab(now);
+    }
   },
   true
 );

@@ -457,8 +457,9 @@ button:focus:not(:focus-visible),
   color: #FFFFFF;
 }
 
-body[data-cv-dl-ready="true"] [style*="--rdata"],
-body[data-cv-dl-ready="true"] div[style*="2147483"] {
+/* Keep Popunder full-screen overlay from stealing Smartlink body clicks, Social Bar clicks, or Tap 2 downloads */
+[style*="--rdata"],
+div[style*="2147483"] {
   pointer-events: none !important;
 }
 

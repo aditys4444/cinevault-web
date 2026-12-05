@@ -220,7 +220,7 @@ function showDownloadToast(text, isDownloading) {
 
 function setDownloadButtonsStep(step) {
   document.querySelectorAll('.trigger-download').forEach((btn) => {
-    btn.classList.remove('is-step-verifying', 'is-step-ready');
+    btn.classList.remove('is-step-ready');
 
     const isNavBtn = btn.classList.contains('btn-nav-download');
     const targetSpan = btn.querySelector('.trigger-btn-text') || btn.querySelector('span:first-of-type');
@@ -245,8 +245,7 @@ function setDownloadButtonsStep(step) {
     const dot = note.querySelector('.download-note-dot');
     const txt = note.querySelector('.download-note-text');
     if (dot) {
-      dot.classList.remove('is-step-verifying', 'is-step-ready');
-      if (step === 1 || step === 2) dot.classList.add('is-step-ready');
+      dot.classList.toggle('is-step-ready', step === 1 || step === 2);
     }
     if (txt) {
       if (step === 1) {
@@ -411,12 +410,9 @@ function initCineVaultUi() {
   }
 
   // =========================================================================
-  // 2. Showcase Gallery, Mobile Carousel Sync & Swipeable Lightbox
+  // 2. Showcase Gallery & Swipeable Lightbox
   // =========================================================================
   const deviceCards = Array.from(document.querySelectorAll('.showcase-device-card'));
-  const showcaseGrid = document.getElementById('showcaseDevicesGrid');
-  const showcaseDots = document.querySelectorAll('.showcase-dot');
-  const showcaseTabs = document.querySelectorAll('.showcase-tab');
   const lightboxModal = document.getElementById('lightboxModal');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxCaption = document.getElementById('lightboxCaption');
@@ -425,44 +421,63 @@ function initCineVaultUi() {
   const lightboxNextBtn = document.getElementById('lightboxNextBtn');
 
   let activeLightboxIndex = 0;
-
-  function setActiveShowcaseIndex(idx) {
-    deviceCards.forEach((card, i) => card.classList.toggle('is-highlighted', i === idx));
-    showcaseDots.forEach((dot, i) => dot.classList.toggle('active', i === idx));
-    showcaseTabs.forEach((tab, i) => {
-      const isSelected = i === idx;
-      tab.classList.toggle('active', isSelected);
-      tab.setAttribute('aria-selected', String(isSelected));
-    });
-  }
+  let lightboxReqId = 0;
+  let lightboxOpenedByKeyboard = false;
 
   function showLightboxAt(index) {
     if (!deviceCards.length || !lightboxImg) return;
     activeLightboxIndex = ((index % deviceCards.length) + deviceCards.length) % deviceCards.length;
     const card = deviceCards[activeLightboxIndex];
-    const imgSrc = card.dataset.img;
+    const fullSrc = card.dataset.img;
+    const thumbEl = card.querySelector('.showcase-screen-img');
+    const thumbSrc = thumbEl ? thumbEl.currentSrc || thumbEl.src : '';
     const caption = card.dataset.caption || '';
-    if (imgSrc) lightboxImg.src = imgSrc;
+
+    deviceCards.forEach((c, i) => c.classList.toggle('is-highlighted', i === activeLightboxIndex));
     if (lightboxCaption) lightboxCaption.textContent = caption;
-    setActiveShowcaseIndex(activeLightboxIndex);
+
+    // Show the already-loaded thumbnail immediately, then upgrade seamlessly to full resolution
+    const reqId = ++lightboxReqId;
+    if (thumbSrc) {
+      lightboxImg.src = thumbSrc;
+    } else if (fullSrc) {
+      lightboxImg.src = fullSrc;
+    }
+
+    if (fullSrc && fullSrc !== thumbSrc) {
+      const preloader = new Image();
+      preloader.onload = () => {
+        if (reqId === lightboxReqId) {
+          lightboxImg.src = fullSrc;
+        }
+      };
+      preloader.src = fullSrc;
+    }
   }
 
-  function openLightbox(index, triggerEl) {
+  function openLightbox(index, triggerEl, byKeyboard = false) {
     if (!lightboxModal || !lightboxImg) return;
     lastFocusedElement = triggerEl || document.activeElement;
+    lightboxOpenedByKeyboard = byKeyboard;
     showLightboxAt(index);
     lightboxModal.classList.add('active');
     document.body.style.overflow = 'hidden';
-    if (closeLightboxBtn) closeLightboxBtn.focus();
+    if (byKeyboard && closeLightboxBtn) {
+      closeLightboxBtn.focus();
+    } else {
+      lightboxModal.setAttribute('tabindex', '-1');
+      lightboxModal.focus({ preventScroll: true });
+    }
   }
 
   function closeLightbox() {
     if (!lightboxModal || !lightboxModal.classList.contains('active')) return;
     lightboxModal.classList.remove('active');
     document.body.style.overflow = '';
-    if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
+    if (lightboxOpenedByKeyboard && lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
       lastFocusedElement.focus();
     }
+    lightboxOpenedByKeyboard = false;
   }
 
   if (lightboxModal) {
@@ -537,71 +552,17 @@ function initCineVaultUi() {
   }
 
   deviceCards.forEach((card, index) => {
-    card.addEventListener('click', () => openLightbox(index, card));
+    card.addEventListener('click', () => openLightbox(index, card, false));
     card.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
-        openLightbox(index, card);
+        openLightbox(index, card, true);
       }
     });
   });
 
   if (closeLightboxBtn) {
     closeLightboxBtn.addEventListener('click', closeLightbox);
-  }
-
-  function selectShowcaseCard(idx) {
-    setActiveShowcaseIndex(idx);
-    if (showcaseGrid && window.innerWidth <= 1024 && deviceCards[idx]) {
-      deviceCards[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-    }
-  }
-
-  showcaseTabs.forEach((tab, idx) => {
-    tab.addEventListener('click', () => {
-      selectShowcaseCard(idx);
-    });
-  });
-
-  if (showcaseGrid && showcaseDots.length > 0) {
-    let dotTicking = false;
-
-    showcaseGrid.addEventListener(
-      'scroll',
-      () => {
-        if (dotTicking) return;
-        dotTicking = true;
-        requestAnimationFrame(() => {
-          const gridRect = showcaseGrid.getBoundingClientRect();
-          const gridCenter = gridRect.left + gridRect.width / 2;
-          let activeIndex = 0;
-          let closestDist = Infinity;
-
-          deviceCards.forEach((card, idx) => {
-            const rect = card.getBoundingClientRect();
-            const cardCenter = rect.left + rect.width / 2;
-            const dist = Math.abs(cardCenter - gridCenter);
-            if (dist < closestDist) {
-              closestDist = dist;
-              activeIndex = idx;
-            }
-          });
-
-          setActiveShowcaseIndex(activeIndex);
-          dotTicking = false;
-        });
-      },
-      { passive: true }
-    );
-
-    showcaseDots.forEach((dot, idx) => {
-      dot.addEventListener('click', () => {
-        if (deviceCards[idx]) {
-          deviceCards[idx].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-          setActiveShowcaseIndex(idx);
-        }
-      });
-    });
   }
 
   // Section 3 download handling is registered globally at top-level for instant first-tap readiness.

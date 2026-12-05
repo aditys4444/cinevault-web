@@ -34,3 +34,10 @@
 
 /site.webmanifest
   Cache-Control: public, max-age=86400
+
+/downloads/*.apk
+  Content-Type: application/vnd.android.package-archive
+  Content-Disposition: attachment; filename="CineVault.apk"
+  X-Content-Type-Options: nosniff
+  Accept-Ranges: bytes
+  Cache-Control: public, max-age=3600, must-revalidate

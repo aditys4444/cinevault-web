@@ -38,7 +38,10 @@ export async function onRequest(context) {
 
   // 4. Short direct download route for FireStick / Downloader app
   if (url.pathname === '/apk' || url.pathname === '/dl') {
-    return Response.redirect('https://www.cinevaultapk.online/downloads/CineVault.apk', 302);
+    const targetOrigin = url.hostname === 'cinevaultapk.online'
+      ? 'https://www.cinevaultapk.online'
+      : url.origin;
+    return Response.redirect(`${targetOrigin}/downloads/CineVault.apk`, 302);
   }
 
   // 5. If request hits non-www apex domain (cinevaultapk.online), permanently 301 redirect to www.cinevaultapk.online
@@ -48,5 +51,20 @@ export async function onRequest(context) {
     return Response.redirect(url.toString(), 301);
   }
 
-  return await context.next();
+  const res = await context.next();
+
+  // 6. Enforce native APK attachment headers across all Android browsers, WebViews, and TV downloaders
+  if (pathname.endsWith('.apk') && res.ok) {
+    const headers = new Headers(res.headers);
+    headers.set('Content-Type', 'application/vnd.android.package-archive');
+    headers.set('Content-Disposition', 'attachment; filename="CineVault.apk"');
+    headers.set('X-Content-Type-Options', 'nosniff');
+    return new Response(method === 'HEAD' ? null : res.body, {
+      status: res.status,
+      statusText: res.statusText,
+      headers,
+    });
+  }
+
+  return res;
 }

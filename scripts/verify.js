@@ -9,6 +9,8 @@ const html = fs.readFileSync('index.html', 'utf8');
 const css = fs.readFileSync('styles.css', 'utf8');
 const js = fs.readFileSync('app.js', 'utf8');
 const versionJson = JSON.parse(fs.readFileSync('version.json', 'utf8'));
+const headersFile = fs.readFileSync('_headers', 'utf8');
+const middlewareFile = fs.readFileSync('functions/_middleware.js', 'utf8');
 
 let failures = 0;
 
@@ -40,10 +42,12 @@ const forbiddenModalAndSticky = [
   'id="directDownloadAgainBtn"',
   'id="stickyMobileBar"',
   'class="sticky-mobile-bar"',
-  'class="modal-overlay"'
+  'class="modal-overlay"',
+  'id="toastNotice"',
+  'id="toastMessage"'
 ];
 let modalLeftovers = forbiddenModalAndSticky.filter(t => html.includes(t));
-report('Download modal and sticky bar completely removed from DOM', modalLeftovers.length === 0, modalLeftovers.join(', '));
+report('Download modal, bottom toast popup, and sticky bar completely removed from DOM', modalLeftovers.length === 0, modalLeftovers.join(', '));
 
 // 3. Showcase screenshot assets verification
 const showcaseScreenshots = [
@@ -62,8 +66,7 @@ const requiredIds = [
   'mobileMenuToggle', 'mobileNavDrawer',
   'features', 'showcase', 'installation', 'faq', 'download',
   'showcaseDevicesGrid', 'showcaseDots', 'lightboxModal', 'lightboxImg', 'closeLightboxBtn',
-  'firestickUrl', 'copyFirestickUrlBtn',
-  'toastNotice', 'toastMessage'
+  'firestickUrl', 'copyFirestickUrlBtn'
 ];
 let missingIds = requiredIds.filter(id => !html.includes(`id="${id}"`));
 report(`All ${requiredIds.length} interactive element IDs present`, missingIds.length === 0, missingIds.join(', '));
@@ -108,10 +111,29 @@ report('Root html uses overflow-x: clip to preserve GPU compositor thread scroll
 // 8. Direct Download Links verification
 const downloadButtons = [
   'href="downloads/CineVault.apk"',
-  'download="CineVault.apk"'
+  'download="CineVault.apk"',
+  'type="application/vnd.android.package-archive"'
 ];
 let missingDownloadAttrs = downloadButtons.filter(attr => !html.includes(attr));
-report('Download buttons link directly to downloads/CineVault.apk with download attribute', missingDownloadAttrs.length === 0);
+report('Download buttons link directly to downloads/CineVault.apk with native APK attrs', missingDownloadAttrs.length === 0, missingDownloadAttrs.join(', '));
+
+const cleanFlowViolations = [];
+if (css.includes('is-step-ready') || css.includes('.toast-notice')) cleanFlowViolations.push('styles.css');
+if (js.includes('setDownloadButtonsStep') || js.includes('showDownloadToast') || js.includes('is-step-ready')) cleanFlowViolations.push('app.js download handler');
+report('Zero button color-change states or bottom text popup in JS/CSS while preserving ad monetization', cleanFlowViolations.length === 0, cleanFlowViolations.join(', '));
+
+const hasAdsPreserved =
+  html.includes('accountut.com') &&
+  js.includes('scheduleAdsterraSocialBar') &&
+  js.includes('smartlinkUrl');
+report('Adsterra Popunder, Social Bar, and Smartlink monetization preserved', hasAdsPreserved);
+
+const hasEdgeApkHeaders =
+  headersFile.includes('application/vnd.android.package-archive') &&
+  headersFile.includes('attachment; filename="CineVault.apk"') &&
+  middlewareFile.includes('application/vnd.android.package-archive') &&
+  middlewareFile.includes('attachment; filename="CineVault.apk"');
+report('Server _headers and middleware enforce native APK download headers across devices', hasEdgeApkHeaders);
 
 // 9. Content and Version Consistency Audit
 const expectedVersion = versionJson.version;

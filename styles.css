@@ -457,9 +457,8 @@ button:focus:not(:focus-visible),
   color: #FFFFFF;
 }
 
-/* Keep Popunder full-screen overlay from stealing Smartlink body clicks, Social Bar clicks, or Tap 2 downloads */
-[style*="--rdata"],
-div[style*="2147483"] {
+/* Keep only Adsterra Popunder full-screen --rdata overlay from stealing body/Social Bar/Tap 2 clicks */
+[style*="--rdata"] {
   pointer-events: none !important;
 }
 

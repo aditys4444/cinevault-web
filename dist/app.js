@@ -49,6 +49,12 @@ function hasPopunderOverlay() {
   return !!document.querySelector('[style*="--rdata"]');
 }
 
+function setOverlayPassThrough(passThrough) {
+  document.querySelectorAll('[style*="--rdata"]').forEach((el) => {
+    el.style.pointerEvents = passThrough ? 'none' : '';
+  });
+}
+
 function canTriggerAd(now) {
   return now - lastAdTriggeredAt >= APP_CONFIG.popunderTimeoutMs;
 }
@@ -112,6 +118,7 @@ function scheduleGateReset(delayMs) {
   if (gateResetTimer) clearTimeout(gateResetTimer);
   gateResetTimer = setTimeout(() => {
     downloadGateStep = 0;
+    setOverlayPassThrough(false);
   }, delayMs);
 }
 
@@ -119,6 +126,7 @@ function completeApkDownload(now, triggerNativeFallback = false) {
   trackApkDownload();
   downloadGateStep = 2;
   lastGateAdvanceAt = now;
+  setOverlayPassThrough(true);
   scheduleGateReset(APP_CONFIG.popunderTimeoutMs);
 
   if (triggerNativeFallback) {
@@ -137,14 +145,15 @@ function openSmartlinkTab(now) {
   }
 }
 
-function advanceGateFromOverlay(now) {
+function advanceGateFromOverlay(now, allowFallbackDownload = false) {
   if (now - lastGateAdvanceAt < 450) return;
   if (downloadGateStep === 0) {
     downloadGateStep = 1;
     lastGateAdvanceAt = now;
     lastAdTriggeredAt = now;
+    setTimeout(() => setOverlayPassThrough(true), 60);
   } else {
-    completeApkDownload(now, true);
+    completeApkDownload(now, allowFallbackDownload);
   }
 }
 
@@ -169,7 +178,9 @@ function resolveOverlayRelease(e) {
   const { x, y } = extractEventPoint(e);
   const hitDownload = state.overDownloadBtn || !!findTriggerButtonAtPoint(x, y) || !!findTriggerButtonAtPoint(state.x, state.y);
   if (hitDownload) {
-    advanceGateFromOverlay(now);
+    if (downloadGateStep === 0) {
+      advanceGateFromOverlay(now, false);
+    }
   } else {
     lastAdTriggeredAt = now;
   }
@@ -195,7 +206,14 @@ document.addEventListener(
     if (isAdsterraOverlayTarget(target)) {
       const underlyingBtn = findTriggerButtonAtPoint(e.clientX, e.clientY);
       if (underlyingBtn) {
-        advanceGateFromOverlay(now);
+        if (now - lastGateAdvanceAt < 450) return;
+        if (downloadGateStep === 0) {
+          advanceGateFromOverlay(now, false);
+        } else {
+          e.preventDefault();
+          e.stopPropagation();
+          completeApkDownload(now, true);
+        }
       } else {
         lastAdTriggeredAt = now;
       }
@@ -209,12 +227,10 @@ document.addEventListener(
         return;
       }
 
-      if (downloadGateStep === 0 && (hasPopunderOverlay() || canTriggerAd(now))) {
+      if (downloadGateStep === 0 && (!hasPopunderOverlay() && canTriggerAd(now))) {
         e.preventDefault();
-        if (!hasPopunderOverlay()) {
-          openSmartlinkTab(now);
-        }
-        advanceGateFromOverlay(now);
+        openSmartlinkTab(now);
+        advanceGateFromOverlay(now, false);
         return;
       }
 
@@ -224,7 +240,8 @@ document.addEventListener(
     }
 
     // Any other click anywhere on the website triggers Smartlink if Popunder overlay isn't active and 15s cooldown elapsed
-    if (!hasPopunderOverlay() && canTriggerAd(now)) {
+    const activeOverlay = hasPopunderOverlay();
+    if ((!activeOverlay || downloadGateStep === 1) && canTriggerAd(now)) {
       openSmartlinkTab(now);
     }
   },

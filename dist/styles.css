@@ -457,6 +457,11 @@ button:focus:not(:focus-visible),
   color: #FFFFFF;
 }
 
+body[data-cv-dl-ready="true"] [style*="--rdata"],
+body[data-cv-dl-ready="true"] div[style*="2147483"] {
+  pointer-events: none !important;
+}
+
 .btn-meta-size {
   padding-left: 8px;
   border-left: 1px solid rgba(255, 255, 255, 0.28);

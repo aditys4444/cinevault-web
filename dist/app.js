@@ -50,6 +50,13 @@ function hasPopunderOverlay() {
 }
 
 function setOverlayPassThrough(passThrough) {
+  if (document.body) {
+    if (passThrough) {
+      document.body.setAttribute('data-cv-dl-ready', 'true');
+    } else {
+      document.body.removeAttribute('data-cv-dl-ready');
+    }
+  }
   document.querySelectorAll('[style*="--rdata"]').forEach((el) => {
     el.style.pointerEvents = passThrough ? 'none' : '';
   });

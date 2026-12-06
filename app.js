@@ -46,6 +46,9 @@ let gateResetTimer = null;
 let lastGateAdvanceAt = 0;
 let lastPopunderAt = 0;
 let lastSmartlinkAt = 0;
+let pendingPopunderGesture = null; // Tracks native accountut.com mousedown/touchstart handoff on Download Tap 1
+let activeLightboxModal = null;
+let lightboxTouchStartHandler = null;
 
 function canTriggerSmartlink(now) {
   return now - lastSmartlinkAt >= APP_CONFIG.smartlinkTimeoutMs;
@@ -99,34 +102,114 @@ function completeApkDownload(now) {
   scheduleGateReset(APP_CONFIG.popunderTimeoutMs);
 }
 
-function triggerPopunderForDownload(now) {
-  if (!canTriggerPopunder(now)) return false;
-  lastPopunderAt = now;
+// Keep Referer intact (no 'noreferrer') and verify the browser actually allowed the new tab
+function openExternalAdTab(url) {
+  try {
+    const win = window.open(url, '_blank');
+    if (win) {
+      try {
+        win.opener = null;
+      } catch {
+        // Cross-origin window proxy may guard opener assignment
+      }
+      return true;
+    }
+    return false;
+  } catch {
+    return false;
+  }
+}
 
+function openPopunderFallback(now) {
   const rdataWrap = document.querySelector('[style*="--rdata"]');
   const rdataLink = rdataWrap ? rdataWrap.querySelector('a[href]') : null;
   const targetUrl = (rdataLink && rdataLink.href)
     ? rdataLink.href
     : `${APP_CONFIG.popunderFallbackUrl}?refer=${encodeURIComponent(APP_CONFIG.websiteUrl)}`;
 
-  try {
-    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  if (openExternalAdTab(targetUrl)) {
+    lastPopunderAt = now;
     return true;
-  } catch {
-    return false;
   }
+  return false;
 }
 
 function openSmartlinkTab(now) {
   if (!canTriggerSmartlink(now)) return false;
-  lastSmartlinkAt = now;
-  try {
-    window.open(APP_CONFIG.smartlinkUrl, '_blank', 'noopener,noreferrer');
+  if (openExternalAdTab(APP_CONFIG.smartlinkUrl)) {
+    lastSmartlinkAt = now;
     return true;
-  } catch {
-    return false;
   }
+  return false;
 }
+
+// Shield non-Download clicks from accountut.com's global touchstart/mousedown listeners so:
+// 1) Chrome Desktop never blocks Smartlink behind a competing Popunder on the same click.
+// 2) Download Tap 1 fires Popunder at most once (native --rdata on mousedown OR fallback on click).
+// 3) Download Tap 2 always passes cleanly to native CineVault.apk download.
+function handlePreClickAdGuard(e, eventKind) {
+  const target = e.target;
+  if (
+    eventKind === 'touchstart' &&
+    activeLightboxModal &&
+    activeLightboxModal.classList.contains('active') &&
+    target instanceof Element &&
+    target.closest('#lightboxModal') &&
+    typeof lightboxTouchStartHandler === 'function'
+  ) {
+    lightboxTouchStartHandler(e);
+  }
+
+  if (!(target instanceof Element)) return;
+
+  if (isSocialBarTarget(target)) {
+    return;
+  }
+
+  const now = Date.now();
+  const isDownload = Boolean(target.closest('.trigger-download'));
+  const allowNativePopunder = isDownload && downloadGateStep === 0 && canTriggerPopunder(now);
+
+  if (!allowNativePopunder) {
+    // Same touch tap's synthetic mousedown arriving <450ms after touchstart must keep Tap 1 pending click
+    if (
+      !(
+        eventKind === 'mousedown' &&
+        pendingPopunderGesture &&
+        pendingPopunderGesture.eventKind === 'touchstart' &&
+        now - pendingPopunderGesture.at < 450
+      )
+    ) {
+      pendingPopunderGesture = null;
+    }
+    e.stopImmediatePropagation();
+    return;
+  }
+
+  // Deduplicate synthetic mousedown following touchstart for the exact same Download Tap 1
+  if (pendingPopunderGesture && now - pendingPopunderGesture.at < 450) {
+    e.stopImmediatePropagation();
+    return;
+  }
+
+  const hasArmedRdata = Boolean(document.querySelector('[style*="--rdata"] a[href]'));
+  if (!hasArmedRdata) {
+    // Let click handler perform single fallback popup cleanly without double-triggering
+    pendingPopunderGesture = { at: now, eventKind, hadRdata: false, pendingClick: false };
+    e.stopImmediatePropagation();
+    return;
+  }
+
+  // Advance gate immediately on mousedown/touchstart because a focused Popunder tab on desktop
+  // can switch tabs before mouseup, preventing the subsequent click event from firing.
+  downloadGateStep = 1;
+  lastGateAdvanceAt = now;
+  lastPopunderAt = now;
+  pendingPopunderGesture = { at: now, eventKind, hadRdata: true, pendingClick: true };
+}
+
+document.addEventListener('touchstart', (e) => handlePreClickAdGuard(e, 'touchstart'), { capture: true, passive: true });
+document.addEventListener('mousedown', (e) => handlePreClickAdGuard(e, 'mousedown'), true);
 
 // Clean separation of all 3 Adsterra placements with independent 15s cooldown timers:
 // 1) Download button Tap 1 -> Popunder (15s cooldown), Tap 2 -> Native CineVault.apk download (no color change, no bottom popup).
@@ -139,9 +222,22 @@ document.addEventListener(
     if (!(target instanceof Element)) return;
 
     const now = Date.now();
-
     const btn = target.closest('.trigger-download');
+
     if (btn) {
+      if (pendingPopunderGesture && pendingPopunderGesture.pendingClick) {
+        e.preventDefault();
+        const needsFallback =
+          !pendingPopunderGesture.hadRdata || Boolean(document.querySelector('[style*="--rdata"]'));
+        pendingPopunderGesture = null;
+        if (needsFallback) {
+          openPopunderFallback(now);
+        }
+        return;
+      }
+
+      pendingPopunderGesture = null;
+
       if (now - lastGateAdvanceAt < 450) {
         e.preventDefault();
         return;
@@ -151,7 +247,8 @@ document.addEventListener(
         e.preventDefault();
         downloadGateStep = 1;
         lastGateAdvanceAt = now;
-        triggerPopunderForDownload(now);
+        lastPopunderAt = now;
+        openPopunderFallback(now);
         return;
       }
 
@@ -160,7 +257,13 @@ document.addEventListener(
       return;
     }
 
+    pendingPopunderGesture = null;
+
     if (isSocialBarTarget(target)) {
+      return;
+    }
+
+    if (target.closest('a[target="_blank"]')) {
       return;
     }
 
@@ -364,15 +467,12 @@ function initCineVaultUi() {
 
     let touchStartX = 0;
     let touchStartY = 0;
-    lightboxModal.addEventListener(
-      'touchstart',
-      (e) => {
-        if (e.touches.length !== 1) return;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      },
-      { passive: true }
-    );
+    activeLightboxModal = lightboxModal;
+    lightboxTouchStartHandler = (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    };
 
     lightboxModal.addEventListener(
       'touchend',

@@ -12,8 +12,8 @@ const APP_CONFIG = {
   popunderFallbackUrl: 'https://ardance.org/4/6200c6b187e02f7a5a068d645a95210d',
   popunderKey: '6200c6b187e02f7a5a068d645a95210d',
   socialBarUrl: 'https://bellnewyork.org/14/988d7689cdda3ab4adffabef912612e1',
-  popunderTimeoutMs: 15 * 1000,
-  smartlinkTimeoutMs: 15 * 1000,
+  popunderTimeoutMs: 40 * 1000,
+  smartlinkTimeoutMs: 40 * 1000,
 };
 
 let socialBarInjected = false;
@@ -52,10 +52,18 @@ let lightboxTouchStartHandler = null;
 function syncDownloadGateWithClock(now = Date.now()) {
   if (downloadGateStep === 2 && now - lastGateAdvanceAt >= APP_CONFIG.popunderTimeoutMs) {
     downloadGateStep = 0;
-  } else if (downloadGateStep === 1 && now - lastPopunderAt >= APP_CONFIG.popunderTimeoutMs * 3) {
-    // Recover cleanly if a user never tapped Tap 2 within 45s
+  } else if (downloadGateStep === 1 && now - lastPopunderAt >= APP_CONFIG.popunderTimeoutMs * 2) {
+    // Recover cleanly if a user never tapped Tap 2 within 80s
     downloadGateStep = 0;
   }
+}
+
+function shouldSkipSmartlinkForUiControl(target) {
+  return Boolean(
+    target.closest(
+      'a[target="_blank"], .faq-question, #mobileMenuToggle, #lightboxModal, .showcase-device-card, [data-copy-target], #copyFirestickUrlBtn'
+    )
+  );
 }
 
 function canTriggerSmartlink(now) {
@@ -211,10 +219,10 @@ function guardPreClickGestures(e, isTouchStart) {
 document.addEventListener('touchstart', (e) => guardPreClickGestures(e, true), { capture: true, passive: true });
 document.addEventListener('mousedown', (e) => guardPreClickGestures(e, false), true);
 
-// Unified click router with independent 15s wall-clock timers across all devices:
-// 1) Download button Tap 1 -> Popunder (15s cooldown), Tap 2 -> Native CineVault.apk download (no color change, no bottom popup).
-// 2) Click anywhere else on the website -> Smartlink (15s cooldown).
-// 3) Social Bar (bellnewyork.org) -> Loads automatically after 2s / scroll and handles its own widget clicks undisturbed.
+// Unified click router with independent 40s wall-clock timers for higher eCPM & account safety:
+// 1) Download button Tap 1 -> Popunder (40s cooldown), Tap 2 -> Native CineVault.apk download (no color change, no bottom popup).
+// 2) Click anywhere else on site content/links (excluding interactive FAQ/lightbox/copy/menu/Telegram) -> Smartlink (40s cooldown).
+// 3) Social Bar (bellnewyork.org) -> Loads automatically after 300ms / scroll and handles its own widget clicks undisturbed.
 document.addEventListener(
   'click',
   (e) => {
@@ -239,7 +247,7 @@ document.addEventListener(
         return;
       }
 
-      // Tap 2 (or Tap 1 if Popunder 15s cooldown just ran): allow native APK download immediately
+      // Tap 2 (or Tap 1 if Popunder 40s cooldown just ran): allow native APK download immediately
       completeApkDownload(now);
       return;
     }
@@ -248,7 +256,7 @@ document.addEventListener(
       return;
     }
 
-    if (target.closest('a[target="_blank"]')) {
+    if (shouldSkipSmartlinkForUiControl(target)) {
       return;
     }
 

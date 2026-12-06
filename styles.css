@@ -457,11 +457,6 @@ button:focus:not(:focus-visible),
   color: #FFFFFF;
 }
 
-/* Keep only Adsterra Popunder full-screen --rdata overlay from stealing body/Social Bar/Tap 2 clicks */
-[style*="--rdata"] {
-  pointer-events: none !important;
-}
-
 .btn-meta-size {
   padding-left: 8px;
   border-left: 1px solid rgba(255, 255, 255, 0.28);

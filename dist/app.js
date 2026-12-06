@@ -9,9 +9,11 @@ const APP_CONFIG = {
   apkPath: 'downloads/CineVault.apk',
   websiteUrl: 'https://www.cinevaultapk.online/',
   smartlinkUrl: 'https://ardance.org/4/15f68818f84e32dbc91d7753325d58f3',
+  popunderFallbackUrl: 'https://ardance.org/4/6200c6b187e02f7a5a068d645a95210d',
   popunderKey: '6200c6b187e02f7a5a068d645a95210d',
   socialBarUrl: 'https://bellnewyork.org/14/988d7689cdda3ab4adffabef912612e1',
   popunderTimeoutMs: 15 * 1000,
+  smartlinkTimeoutMs: 15 * 1000,
 };
 
 let socialBarInjected = false;
@@ -39,22 +41,20 @@ function scheduleAdsterraSocialBar() {
   setTimeout(inject, 2000);
 }
 
-let downloadGateStep = 0; // 0 = 1st click opens 1 ad tab, 1 = 2nd click starts APK download
+let downloadGateStep = 0; // 0 = 1st Download tap opens Popunder ad, 1 = 2nd tap downloads CineVault.apk
 let gateResetTimer = null;
 let lastGateAdvanceAt = 0;
+let lastPopunderAt = 0;
 let lastSmartlinkAt = 0;
-let overlayPressState = null;
+let activeLightboxModal = null;
+let lightboxTouchStartHandler = null;
 
-function hasPopunderCookieLock() {
-  const cookies = document.cookie || '';
-  return (
-    cookies.includes(`pp_sub_${APP_CONFIG.popunderKey}=`) ||
-    cookies.includes(`pp_delay_${APP_CONFIG.popunderKey}=`)
-  );
+function canTriggerSmartlink(now) {
+  return now - lastSmartlinkAt >= APP_CONFIG.smartlinkTimeoutMs;
 }
 
-function hasPopunderOverlay() {
-  return !!document.querySelector('[style*="--rdata"]');
+function canTriggerPopunder(now) {
+  return now - lastPopunderAt >= APP_CONFIG.popunderTimeoutMs;
 }
 
 function isAdsterraOverlayTarget(el) {
@@ -69,26 +69,12 @@ function isAdsterraOverlayTarget(el) {
   return false;
 }
 
-function extractEventPoint(e) {
-  if (e.changedTouches && e.changedTouches.length > 0) {
-    return { x: e.changedTouches[0].clientX, y: e.changedTouches[0].clientY };
-  }
-  if (e.touches && e.touches.length > 0) {
-    return { x: e.touches[0].clientX, y: e.touches[0].clientY };
-  }
-  return { x: e.clientX, y: e.clientY };
-}
-
-function findTriggerButtonAtPoint(x, y) {
-  if (typeof x !== 'number' || typeof y !== 'number' || (x === 0 && y === 0)) return null;
-  const buttons = document.querySelectorAll('.trigger-download');
-  for (const btn of buttons) {
-    const r = btn.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0 && x >= r.left - 6 && x <= r.right + 6 && y >= r.top - 6 && y <= r.bottom + 6) {
-      return btn;
-    }
-  }
-  return null;
+// Identify clicks inside injected third-party Social Bar widgets so Social Bar works undisturbed
+function isSocialBarTarget(el) {
+  if (!(el instanceof Element)) return false;
+  if (el === document.documentElement || el === document.body) return false;
+  if (el.closest('#headerWrapper, #mainContent, .official-footer, #lightboxModal, .skip-link')) return false;
+  return !isAdsterraOverlayTarget(el);
 }
 
 function trackApkDownload() {
@@ -101,17 +87,6 @@ function trackApkDownload() {
   }
 }
 
-function triggerNativeApkDownload() {
-  const a = document.createElement('a');
-  a.href = APP_CONFIG.apkPath;
-  a.download = 'CineVault.apk';
-  a.type = 'application/vnd.android.package-archive';
-  a.style.display = 'none';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-}
-
 function scheduleGateReset(delayMs) {
   if (gateResetTimer) clearTimeout(gateResetTimer);
   gateResetTimer = setTimeout(() => {
@@ -119,67 +94,99 @@ function scheduleGateReset(delayMs) {
   }, delayMs);
 }
 
-function completeApkDownload(now, triggerNativeFallback = false) {
+function completeApkDownload(now) {
   trackApkDownload();
   downloadGateStep = 2;
   lastGateAdvanceAt = now;
   scheduleGateReset(APP_CONFIG.popunderTimeoutMs);
+}
 
-  if (triggerNativeFallback) {
-    triggerNativeApkDownload();
+// Open ad links synchronously inside user click with Referer preserved across Desktop, Android, and iOS Safari
+function openExternalAdTab(url) {
+  try {
+    const win = window.open(url, '_blank');
+    if (win) {
+      try {
+        win.opener = null;
+      } catch {
+        // Cross-origin window proxy may guard opener assignment
+      }
+      return true;
+    }
+  } catch {
+    // Fall through to synchronous anchor click fallback
   }
+
+  try {
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function triggerPopunderOnClick(now) {
+  if (!canTriggerPopunder(now)) return false;
+  lastPopunderAt = now;
+
+  const rdataWrap = document.querySelector('[style*="--rdata"]');
+  const rdataLink = rdataWrap ? rdataWrap.querySelector('a[href]') : null;
+  const targetUrl = (rdataLink && rdataLink.href)
+    ? rdataLink.href
+    : `${APP_CONFIG.popunderFallbackUrl}?refer=${encodeURIComponent(APP_CONFIG.websiteUrl)}`;
+
+  if (rdataWrap) {
+    rdataWrap.remove();
+  }
+
+  return openExternalAdTab(targetUrl);
 }
 
 function openSmartlinkTab(now) {
-  if (now - lastSmartlinkAt < APP_CONFIG.popunderTimeoutMs) return;
-  lastSmartlinkAt = now;
-  try {
-    window.open(APP_CONFIG.smartlinkUrl, '_blank', 'noopener,noreferrer');
-  } catch {
-    // Ignore restricted popup environments
+  if (!canTriggerSmartlink(now)) return false;
+  if (openExternalAdTab(APP_CONFIG.smartlinkUrl)) {
+    lastSmartlinkAt = now;
+    return true;
   }
+  return false;
 }
 
-function advanceGateFromOverlay(now) {
-  if (now - lastGateAdvanceAt < 450) return;
-  if (downloadGateStep === 0) {
-    downloadGateStep = 1;
-    lastGateAdvanceAt = now;
-  } else {
-    completeApkDownload(now, true);
-  }
-}
-
-function recordOverlayPress(e) {
+// Shield all site touches/mouse presses from accountut.com's passive touchstart / mousedown capture handlers
+// so ad tabs open synchronously inside trusted click events (works reliably across Safari, Chrome, Edge, Mobile)
+// and never collide with Smartlink or steal Download Tap 2.
+function guardPreClickGestures(e, isTouchStart) {
   const target = e.target;
-  if (!(target instanceof Element) || !isAdsterraOverlayTarget(target)) return;
-  const { x, y } = extractEventPoint(e);
-  if (findTriggerButtonAtPoint(x, y)) {
-    overlayPressState = { ts: Date.now(), x, y };
+  if (
+    isTouchStart &&
+    activeLightboxModal &&
+    activeLightboxModal.classList.contains('active') &&
+    target instanceof Element &&
+    target.closest('#lightboxModal') &&
+    typeof lightboxTouchStartHandler === 'function'
+  ) {
+    lightboxTouchStartHandler(e);
   }
+
+  if (!(target instanceof Element)) return;
+  if (isSocialBarTarget(target)) return;
+
+  e.stopImmediatePropagation();
 }
 
-function resolveOverlayRelease(e) {
-  if (!overlayPressState) return;
-  const now = Date.now();
-  const state = overlayPressState;
-  overlayPressState = null;
-  if (now - state.ts > 1800) return;
-  const { x, y } = extractEventPoint(e);
-  const hitRelease = findTriggerButtonAtPoint(x, y) || findTriggerButtonAtPoint(state.x, state.y);
-  if (hitRelease) {
-    advanceGateFromOverlay(now);
-  }
-}
+document.addEventListener('touchstart', (e) => guardPreClickGestures(e, true), { capture: true, passive: true });
+document.addEventListener('mousedown', (e) => guardPreClickGestures(e, false), true);
 
-document.addEventListener('mousedown', recordOverlayPress, true);
-document.addEventListener('touchstart', recordOverlayPress, { capture: true, passive: true });
-document.addEventListener('mouseup', resolveOverlayRelease, true);
-document.addEventListener('touchend', resolveOverlayRelease, { capture: true, passive: true });
-
-// Capture-phase delegated download click listener (clean silent 2-tap ad flow):
-// 1) Click 1 lets Popunder / Smartlink open once without changing button colors/labels or showing any bottom popup.
-// 2) When the user returns and clicks Download again (Click 2), native CineVault.apk download starts cleanly across all devices.
+// Unified click router with independent 15s timers across all devices:
+// 1) Download button Tap 1 -> Popunder (15s cooldown), Tap 2 -> Native CineVault.apk download (no color change, no bottom popup).
+// 2) Click anywhere else on the website -> Smartlink (15s cooldown).
+// 3) Social Bar (bellnewyork.org) -> Loads automatically after 2s / scroll and handles its own widget clicks undisturbed.
 document.addEventListener(
   'click',
   (e) => {
@@ -187,34 +194,38 @@ document.addEventListener(
     if (!(target instanceof Element)) return;
 
     const now = Date.now();
-
-    if (isAdsterraOverlayTarget(target)) {
-      const underlyingBtn = findTriggerButtonAtPoint(e.clientX, e.clientY);
-      if (underlyingBtn) {
-        advanceGateFromOverlay(now);
-      }
-      return;
-    }
-
     const btn = target.closest('.trigger-download');
-    if (!btn) return;
 
-    if (now - lastGateAdvanceAt < 450) {
-      e.preventDefault();
-      return;
-    }
-
-    if (downloadGateStep === 0) {
-      e.preventDefault();
-      if (hasPopunderCookieLock() && !hasPopunderOverlay()) {
-        openSmartlinkTab(now);
+    if (btn) {
+      if (now - lastGateAdvanceAt < 450) {
+        e.preventDefault();
+        return;
       }
-      advanceGateFromOverlay(now);
+
+      if (downloadGateStep === 0 && canTriggerPopunder(now)) {
+        e.preventDefault();
+        downloadGateStep = 1;
+        lastGateAdvanceAt = now;
+        triggerPopunderOnClick(now);
+        return;
+      }
+
+      // Tap 2 (or Tap 1 if Popunder 15s cooldown just ran): allow native APK download immediately
+      completeApkDownload(now);
       return;
     }
 
-    // Click 2 (or follow-up tap within cooldown window): Allow native APK download to proceed immediately
-    completeApkDownload(now, false);
+    if (isSocialBarTarget(target)) {
+      return;
+    }
+
+    if (target.closest('a[target="_blank"]')) {
+      return;
+    }
+
+    if (canTriggerSmartlink(now)) {
+      openSmartlinkTab(now);
+    }
   },
   true
 );
@@ -412,15 +423,12 @@ function initCineVaultUi() {
 
     let touchStartX = 0;
     let touchStartY = 0;
-    lightboxModal.addEventListener(
-      'touchstart',
-      (e) => {
-        if (e.touches.length !== 1) return;
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-      },
-      { passive: true }
-    );
+    activeLightboxModal = lightboxModal;
+    lightboxTouchStartHandler = (e) => {
+      if (e.touches.length !== 1) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    };
 
     lightboxModal.addEventListener(
       'touchend',

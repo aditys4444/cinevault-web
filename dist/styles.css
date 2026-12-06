@@ -457,6 +457,11 @@ button:focus:not(:focus-visible),
   color: #FFFFFF;
 }
 
+/* Keep Adsterra Popunder --rdata overlay non-blocking so Download Tap 2, hover, and Social Bar never lose clicks */
+[style*="--rdata"] {
+  pointer-events: none !important;
+}
+
 .btn-meta-size {
   padding-left: 8px;
   border-left: 1px solid rgba(255, 255, 255, 0.28);

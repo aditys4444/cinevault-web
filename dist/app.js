@@ -49,11 +49,21 @@ let lastSmartlinkAt = 0;
 let activeLightboxModal = null;
 let lightboxTouchStartHandler = null;
 
+function syncDownloadGateWithClock(now = Date.now()) {
+  if (downloadGateStep === 2 && now - lastGateAdvanceAt >= APP_CONFIG.popunderTimeoutMs) {
+    downloadGateStep = 0;
+  } else if (downloadGateStep === 1 && now - lastPopunderAt >= APP_CONFIG.popunderTimeoutMs * 3) {
+    // Recover cleanly if a user never tapped Tap 2 within 45s
+    downloadGateStep = 0;
+  }
+}
+
 function canTriggerSmartlink(now) {
   return now - lastSmartlinkAt >= APP_CONFIG.smartlinkTimeoutMs;
 }
 
 function canTriggerPopunder(now) {
+  syncDownloadGateWithClock(now);
   return now - lastPopunderAt >= APP_CONFIG.popunderTimeoutMs;
 }
 
@@ -90,15 +100,30 @@ function trackApkDownload() {
 function scheduleGateReset(delayMs) {
   if (gateResetTimer) clearTimeout(gateResetTimer);
   gateResetTimer = setTimeout(() => {
-    downloadGateStep = 0;
+    syncDownloadGateWithClock(Date.now());
   }, delayMs);
 }
+
+// Re-sync wall-clock 15s timer whenever mobile browsers wake a background tab or restore from bfcache
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    syncDownloadGateWithClock(Date.now());
+  }
+});
+window.addEventListener('focus', () => syncDownloadGateWithClock(Date.now()));
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) {
+    downloadGateStep = 0;
+  } else {
+    syncDownloadGateWithClock(Date.now());
+  }
+});
 
 function completeApkDownload(now) {
   trackApkDownload();
   downloadGateStep = 2;
   lastGateAdvanceAt = now;
-  scheduleGateReset(APP_CONFIG.popunderTimeoutMs);
+  scheduleGateReset(APP_CONFIG.popunderTimeoutMs + 50);
 }
 
 // Open ad links synchronously inside user click with Referer preserved across Desktop, Android, and iOS Safari
@@ -134,7 +159,6 @@ function openExternalAdTab(url) {
 
 function triggerPopunderOnClick(now) {
   if (!canTriggerPopunder(now)) return false;
-  lastPopunderAt = now;
 
   const rdataWrap = document.querySelector('[style*="--rdata"]');
   const rdataLink = rdataWrap ? rdataWrap.querySelector('a[href]') : null;
@@ -146,7 +170,11 @@ function triggerPopunderOnClick(now) {
     rdataWrap.remove();
   }
 
-  return openExternalAdTab(targetUrl);
+  if (openExternalAdTab(targetUrl)) {
+    lastPopunderAt = now;
+    return true;
+  }
+  return false;
 }
 
 function openSmartlinkTab(now) {
@@ -183,7 +211,7 @@ function guardPreClickGestures(e, isTouchStart) {
 document.addEventListener('touchstart', (e) => guardPreClickGestures(e, true), { capture: true, passive: true });
 document.addEventListener('mousedown', (e) => guardPreClickGestures(e, false), true);
 
-// Unified click router with independent 15s timers across all devices:
+// Unified click router with independent 15s wall-clock timers across all devices:
 // 1) Download button Tap 1 -> Popunder (15s cooldown), Tap 2 -> Native CineVault.apk download (no color change, no bottom popup).
 // 2) Click anywhere else on the website -> Smartlink (15s cooldown).
 // 3) Social Bar (bellnewyork.org) -> Loads automatically after 2s / scroll and handles its own widget clicks undisturbed.
@@ -194,6 +222,7 @@ document.addEventListener(
     if (!(target instanceof Element)) return;
 
     const now = Date.now();
+    syncDownloadGateWithClock(now);
     const btn = target.closest('.trigger-download');
 
     if (btn) {

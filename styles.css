@@ -1881,3 +1881,11 @@ button:focus:not(:focus-visible),
     min-height: 46px;
   }
 }
+
+/* Ensure iOS WebKit dispatches delegated click events on non-button/non-link elements on mobile touchscreens */
+@media (hover: none) and (pointer: coarse) {
+  body {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+}

@@ -33,12 +33,12 @@ function scheduleAdsterraSocialBar() {
     (document.body || document.documentElement).appendChild(s);
   }
   function onScrollTrigger() {
-    if (window.scrollY > 90) {
-      setTimeout(inject, 150);
+    if (window.scrollY > 20) {
+      inject();
     }
   }
   window.addEventListener('scroll', onScrollTrigger, { passive: true });
-  setTimeout(inject, 2000);
+  setTimeout(inject, 300);
 }
 
 let downloadGateStep = 0; // 0 = 1st Download tap opens Popunder ad, 1 = 2nd tap downloads CineVault.apk
@@ -296,6 +296,11 @@ function initCineVaultUi() {
     .catch(() => {
       // Retain static fallback constants
     });
+
+  // Ensure iOS WebKit treats taps anywhere inside <body> as clickable for Smartlink delegation
+  if (document.body) {
+    document.body.addEventListener('click', () => {});
+  }
 
   let lastFocusedElement = null;
 

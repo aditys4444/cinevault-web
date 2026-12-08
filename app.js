@@ -8,12 +8,10 @@ const APP_CONFIG = {
   sha256: '8C64DDA21D657B7C61AAC29985F906CA85599386D84457A05B425712F627D5C5',
   apkPath: 'downloads/CineVault.apk',
   websiteUrl: 'https://www.cinevaultapk.online/',
-  smartlinkUrl: 'https://ardance.org/4/15f68818f84e32dbc91d7753325d58f3',
   popunderFallbackUrl: 'https://ardance.org/4/6200c6b187e02f7a5a068d645a95210d',
   popunderKey: '6200c6b187e02f7a5a068d645a95210d',
   socialBarUrl: 'https://bellnewyork.org/14/988d7689cdda3ab4adffabef912612e1',
   popunderTimeoutMs: 40 * 1000,
-  smartlinkTimeoutMs: 40 * 1000,
 };
 
 let socialBarInjected = false;
@@ -45,7 +43,6 @@ let downloadGateStep = 0; // 0 = 1st Download tap opens Popunder ad, 1 = 2nd tap
 let gateResetTimer = null;
 let lastGateAdvanceAt = 0;
 let lastPopunderAt = 0;
-let lastSmartlinkAt = 0;
 let activeLightboxModal = null;
 let lightboxTouchStartHandler = null;
 
@@ -56,18 +53,6 @@ function syncDownloadGateWithClock(now = Date.now()) {
     // Recover cleanly if a user never tapped Tap 2 within 80s
     downloadGateStep = 0;
   }
-}
-
-function shouldSkipSmartlinkForUiControl(target) {
-  return Boolean(
-    target.closest(
-      'a[target="_blank"], .faq-question, #mobileMenuToggle, #lightboxModal, .showcase-device-card, [data-copy-target], #copyFirestickUrlBtn'
-    )
-  );
-}
-
-function canTriggerSmartlink(now) {
-  return now - lastSmartlinkAt >= APP_CONFIG.smartlinkTimeoutMs;
 }
 
 function canTriggerPopunder(now) {
@@ -185,18 +170,9 @@ function triggerPopunderOnClick(now) {
   return false;
 }
 
-function openSmartlinkTab(now) {
-  if (!canTriggerSmartlink(now)) return false;
-  if (openExternalAdTab(APP_CONFIG.smartlinkUrl)) {
-    lastSmartlinkAt = now;
-    return true;
-  }
-  return false;
-}
-
 // Shield all site touches/mouse presses from accountut.com's passive touchstart / mousedown capture handlers
 // so ad tabs open synchronously inside trusted click events (works reliably across Safari, Chrome, Edge, Mobile)
-// and never collide with Smartlink or steal Download Tap 2.
+// and never hijack normal page clicks or steal Download Tap 2.
 function guardPreClickGestures(e, isTouchStart) {
   const target = e.target;
   if (
@@ -219,10 +195,10 @@ function guardPreClickGestures(e, isTouchStart) {
 document.addEventListener('touchstart', (e) => guardPreClickGestures(e, true), { capture: true, passive: true });
 document.addEventListener('mousedown', (e) => guardPreClickGestures(e, false), true);
 
-// Unified click router with independent 40s wall-clock timers for higher eCPM & account safety:
+// Unified click router with 40s wall-clock Popunder gate and non-intrusive Social Bar:
 // 1) Download button Tap 1 -> Popunder (40s cooldown), Tap 2 -> Native CineVault.apk download (no color change, no bottom popup).
-// 2) Click anywhere else on site content/links (excluding interactive FAQ/lightbox/copy/menu/Telegram) -> Smartlink (40s cooldown).
-// 3) Social Bar (bellnewyork.org) -> Loads automatically after 300ms / scroll and handles its own widget clicks undisturbed.
+// 2) Social Bar (bellnewyork.org) -> Loads automatically after 300ms / scroll and handles its own widget clicks undisturbed.
+// 3) All other clicks on text, whitespace, links, cards, and UI controls work normally with zero Smartlink redirects.
 document.addEventListener(
   'click',
   (e) => {
@@ -254,14 +230,6 @@ document.addEventListener(
 
     if (isSocialBarTarget(target)) {
       return;
-    }
-
-    if (shouldSkipSmartlinkForUiControl(target)) {
-      return;
-    }
-
-    if (canTriggerSmartlink(now)) {
-      openSmartlinkTab(now);
     }
   },
   true

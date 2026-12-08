@@ -125,8 +125,17 @@ report('Zero button color-change states or bottom text popup in JS/CSS while pre
 const hasAdsPreserved =
   html.includes('accountut.com') &&
   js.includes('scheduleAdsterraSocialBar') &&
-  js.includes('smartlinkUrl');
-report('Adsterra Popunder, Social Bar, and Smartlink monetization preserved', hasAdsPreserved);
+  js.includes('popunderFallbackUrl') &&
+  !js.includes('openSmartlinkTab');
+report('Adsterra Popunder and Social Bar preserved without whitespace Smartlink hijack', hasAdsPreserved);
+
+const subpages = ['firestick.html', 'android-tv.html', 'changelog.html'];
+const sitemapText = fs.existsSync('sitemap.xml') ? fs.readFileSync('sitemap.xml', 'utf8') : '';
+const missingSubpages = subpages.filter((page) => {
+  const slug = page.replace('.html', '');
+  return !fs.existsSync(page) || !sitemapText.includes(`/${slug}`);
+});
+report('SEO guide subpages exist on disk and are listed in sitemap.xml', missingSubpages.length === 0, missingSubpages.join(', '));
 
 const hasEdgeApkHeaders =
   headersFile.includes('application/vnd.android.package-archive') &&

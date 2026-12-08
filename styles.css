@@ -265,7 +265,8 @@ button:focus:not(:focus-visible),
 .mobile-nav-link {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  text-align: center;
   padding: 12px 2px;
   font-size: 15px;
   font-weight: 500;
@@ -299,6 +300,7 @@ button:focus:not(:focus-visible),
 .mobile-nav-meta {
   padding-top: 10px;
   margin-bottom: 16px;
+  text-align: center;
   font-family: var(--font-mono);
   font-size: 11.5px;
   color: var(--text-faint);
@@ -331,14 +333,15 @@ button:focus:not(:focus-visible),
   min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
+  align-items: center;
+  text-align: center;
 }
 
 .hero-eyebrow {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   margin-bottom: 16px;
   padding: 5px 11px;
@@ -374,7 +377,7 @@ button:focus:not(:focus-visible),
   font-size: 15.5px;
   line-height: 1.62;
   color: var(--text-muted);
-  margin-bottom: 24px;
+  margin: 0 auto 24px;
   max-width: 44ch;
 }
 
@@ -384,8 +387,8 @@ button:focus:not(:focus-visible),
   align-items: stretch;
   gap: 10px;
   width: 100%;
-  max-width: 380px;
-  margin-bottom: 16px;
+  max-width: 360px;
+  margin: 0 auto 16px;
 }
 
 .btn-hero-download,
@@ -458,9 +461,11 @@ button:focus:not(:focus-visible),
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   font-size: 12.5px;
   color: var(--text-muted);
+  text-align: center;
 }
 
 .hero-meta-strip strong {
@@ -860,11 +865,14 @@ button:focus:not(:focus-visible),
   line-height: 1.6;
   color: var(--text-muted);
   max-width: 44ch;
+  margin-inline: auto;
 }
 
 .section-head-split {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 8px;
   margin-bottom: 28px;
   padding-bottom: 20px;
@@ -898,6 +906,8 @@ button:focus:not(:focus-visible),
   border-bottom: 1px solid var(--line-hairline);
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
   gap: 8px;
   transition: background-color 0.15s ease;
 }
@@ -912,8 +922,9 @@ button:focus:not(:focus-visible),
 
 .bento-card-head {
   display: flex;
-  align-items: baseline;
-  gap: 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
 }
 
 .bento-index {
@@ -993,7 +1004,8 @@ button:focus:not(:focus-visible),
 .showcase-device-caption {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   gap: 2px;
   padding: 0 4px;
 }
@@ -1063,10 +1075,11 @@ button:focus:not(:focus-visible),
 .step-card {
   padding: 20px 18px;
   border-bottom: 1px solid var(--line-hairline);
-  display: grid;
-  grid-template-columns: 32px minmax(0, 1fr);
-  gap: 14px;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
 }
 
 .step-card:last-child {
@@ -1120,9 +1133,10 @@ button:focus:not(:focus-visible),
 
 .release-spec-head {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
 }
 
 .release-spec-kicker {
@@ -1218,6 +1232,7 @@ button:focus:not(:focus-visible),
   line-height: 1.45;
   color: var(--text-secondary);
   word-break: break-all;
+  text-align: center;
 }
 
 .step-body code,
@@ -1241,6 +1256,7 @@ button:focus:not(:focus-visible),
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  text-align: center;
   gap: 12px;
   padding: 16px 18px;
   border-radius: var(--radius-md);
@@ -1250,10 +1266,10 @@ button:focus:not(:focus-visible),
 
 .utility-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
 .utility-label {
@@ -1331,7 +1347,7 @@ button:focus:not(:focus-visible),
 }
 
 .faq-intro {
-  text-align: left;
+  text-align: center;
 }
 
 .faq-intro-note {
@@ -1339,6 +1355,7 @@ button:focus:not(:focus-visible),
   line-height: 1.6;
   color: var(--text-muted);
   max-width: 34ch;
+  margin-inline: auto;
 }
 
 .faq-accordion {
@@ -1425,7 +1442,8 @@ button:focus:not(:focus-visible),
 .conversion-bar {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   justify-content: space-between;
   gap: 24px;
   padding: 28px 22px;
@@ -1436,6 +1454,7 @@ button:focus:not(:focus-visible),
 
 .conversion-copy {
   max-width: 48ch;
+  margin-inline: auto;
 }
 
 .conversion-title {
@@ -1457,10 +1476,11 @@ button:focus:not(:focus-visible),
 .conversion-actions {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   gap: 10px;
   width: 100%;
-  max-width: 380px;
+  max-width: 360px;
+  margin-inline: auto;
 }
 
 .conversion-btn-row {
@@ -1476,6 +1496,7 @@ button:focus:not(:focus-visible),
   font-size: 11.5px;
   line-height: 1.45;
   color: var(--text-faint);
+  text-align: center;
 }
 
 .official-footer {
@@ -1486,7 +1507,8 @@ button:focus:not(:focus-visible),
 .footer-row {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  text-align: center;
   justify-content: space-between;
   gap: 16px;
 }
@@ -1495,6 +1517,7 @@ button:focus:not(:focus-visible),
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 12px;
 }
 
@@ -1512,6 +1535,7 @@ button:focus:not(:focus-visible),
 .footer-nav-links {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 18px;
 }
 
@@ -1633,7 +1657,15 @@ button:focus:not(:focus-visible),
 
   .bento-card {
     padding: 26px 24px;
+    align-items: flex-start;
+    text-align: left;
     border-right: 1px solid var(--line-hairline);
+  }
+
+  .bento-card-head {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
   }
 
   .bento-card:nth-child(2n) {
@@ -1722,9 +1754,27 @@ button:focus:not(:focus-visible),
     gap: 52px;
   }
 
+  .hero-content {
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .hero-eyebrow {
+    justify-content: flex-start;
+  }
+
   .hero-description {
     font-size: 16px;
-    margin-bottom: 26px;
+    margin: 0 0 26px;
+  }
+
+  .hero-cta-row {
+    margin: 0 0 16px;
+  }
+
+  .hero-meta-strip {
+    justify-content: flex-start;
+    text-align: left;
   }
 
   .cv-phone-chassis {
@@ -1747,7 +1797,12 @@ button:focus:not(:focus-visible),
     flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
+    text-align: left;
     gap: 32px;
+  }
+
+  .section-subtitle {
+    margin-inline: 0;
   }
 
   .section-features,
@@ -1766,12 +1821,34 @@ button:focus:not(:focus-visible),
     flex-direction: row;
     align-items: baseline;
     justify-content: space-between;
+    text-align: left;
     gap: 8px;
+  }
+
+  .step-card {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 14px;
+    align-items: start;
+    text-align: left;
+  }
+
+  .release-spec-head {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    text-align: left;
+    gap: 12px;
+  }
+
+  .checksum-code {
+    text-align: left;
   }
 
   .tv-sideload-box {
     flex-direction: row;
     align-items: center;
+    text-align: left;
     gap: 20px;
     padding: 18px 22px;
   }
@@ -1790,11 +1867,17 @@ button:focus:not(:focus-visible),
   .conversion-bar {
     flex-direction: row;
     align-items: center;
+    text-align: left;
     padding: 36px 36px;
+  }
+
+  .conversion-copy {
+    margin-inline: 0;
   }
 
   .conversion-actions {
     align-items: flex-end;
+    margin-inline: 0;
     flex-shrink: 0;
   }
 
@@ -1805,6 +1888,11 @@ button:focus:not(:focus-visible),
   .footer-row {
     flex-direction: row;
     align-items: center;
+    text-align: left;
+  }
+
+  .footer-brand {
+    justify-content: flex-start;
   }
 
   .footer-nav-links {
@@ -1823,6 +1911,14 @@ button:focus:not(:focus-visible),
     grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
     gap: 56px;
     align-items: start;
+  }
+
+  .faq-intro {
+    text-align: left;
+  }
+
+  .faq-intro-note {
+    margin-inline: 0;
   }
 }
 

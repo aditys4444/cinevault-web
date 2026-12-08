@@ -170,6 +170,9 @@ report('FAQ buttons include aria-controls attributes', hasAriaControlsOnFaq);
 const hasMobileNavAria = html.includes('aria-controls="mobileNavDrawer"');
 report('Mobile navigation toggle includes aria-controls and aria-expanded', hasMobileNavAria);
 
+const hasGa4Tag = html.includes('G-YZFM6SWV1T') && html.includes('googletagmanager.com/gtag/js');
+report('Google Analytics 4 (G-YZFM6SWV1T) tracking script preserved', hasGa4Tag);
+
 console.log('\n========================================================');
 if (failures === 0) {
   console.log(' OVERALL INTEGRITY: ALL CODE INTEGRATION TESTS PASSED!');

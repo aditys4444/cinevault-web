@@ -3,9 +3,9 @@
  */
 
 const APP_CONFIG = {
-  version: '3.2.5',
+  version: '3.2.6',
   sizeMB: '5.2 MB',
-  sha256: '0A86F94552FC7C03963E44323C3E545A9D2E4AC504C4EB166F3355C800ED330D',
+  sha256: '8C64DDA21D657B7C61AAC29985F906CA85599386D84457A05B425712F627D5C5',
   apkPath: 'downloads/CineVault.apk',
   websiteUrl: 'https://www.cinevaultapk.online/',
   smartlinkUrl: 'https://ardance.org/4/15f68818f84e32dbc91d7753325d58f3',

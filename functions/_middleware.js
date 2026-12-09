@@ -36,19 +36,20 @@ export async function onRequest(context) {
     });
   }
 
-  // 4. Short direct download route for FireStick / Downloader app
-  if (url.pathname === '/apk' || url.pathname === '/dl') {
-    const targetOrigin = url.hostname === 'cinevaultapk.online'
-      ? 'https://www.cinevaultapk.online'
-      : url.origin;
-    return Response.redirect(`${targetOrigin}/downloads/CineVault.apk`, 302);
+  // 4. Enforce HTTPS and canonical www host (prevents insecure-download browser warnings)
+  const isLocalHost = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
+  if (!isLocalHost && (url.hostname === 'cinevaultapk.online' || url.protocol !== 'https:')) {
+    url.protocol = 'https:';
+    if (url.hostname === 'cinevaultapk.online') {
+      url.hostname = 'www.cinevaultapk.online';
+    }
+    return Response.redirect(url.toString(), 301);
   }
 
-  // 5. If request hits non-www apex domain (cinevaultapk.online), permanently 301 redirect to www.cinevaultapk.online
-  if (url.hostname === 'cinevaultapk.online') {
-    url.hostname = 'www.cinevaultapk.online';
-    url.protocol = 'https:';
-    return Response.redirect(url.toString(), 301);
+  // 5. Short direct HTTPS download route for FireStick / Downloader app
+  if (url.pathname === '/apk' || url.pathname === '/dl') {
+    const safeOrigin = isLocalHost ? url.origin : `https://${url.host}`;
+    return Response.redirect(`${safeOrigin}/downloads/CineVault.apk`, 302);
   }
 
   const res = await context.next();

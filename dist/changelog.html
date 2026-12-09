@@ -62,9 +62,9 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png?v=3.2.6">
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=3.2.6">
   <link rel="manifest" href="/site.webmanifest?v=3.2.6">
-  <meta name="theme-color" content="#06080C">
+  <meta name="theme-color" content="#05080F">
 
-  <link rel="stylesheet" href="styles.css?v=33.0.0">
+  <link rel="stylesheet" href="styles.css?v=34.0.0">
 </head>
 <body>
   <a href="#mainContent" class="skip-link">Skip to main content</a>
@@ -96,17 +96,17 @@
       </div>
     </header>
 
-    <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true">
+    <div class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true" inert>
       <nav class="mobile-nav-menu" aria-label="Mobile Navigation Menu">
         <a href="/" class="mobile-nav-link"><span>Home</span></a>
         <a href="/firestick" class="mobile-nav-link"><span>Fire TV Guide</span></a>
         <a href="/android-tv" class="mobile-nav-link"><span>Android TV Guide</span></a>
-        <a href="/changelog" class="mobile-nav-link"><span>Changelog</span></a>
+        <a href="/changelog" class="mobile-nav-link is-active" aria-current="page"><span>Changelog</span></a>
         <div class="mobile-nav-divider"></div>
         <a href="downloads/CineVault.apk" download="CineVault.apk" type="application/vnd.android.package-archive" class="mobile-nav-link mobile-nav-download trigger-download">
           <span><span class="trigger-btn-text">Download APK</span> (<span data-app-size>5.2 MB</span>)</span>
         </a>
-        <a href="https://telegram.me/+0nZRFagm4wU1MDll" target="_blank" rel="noopener" class="mobile-nav-link mobile-nav-telegram"><span>Telegram Channel</span></a>
+        <a href="https://telegram.me/+0nZRFagm4wU1MDll" target="_blank" rel="noopener" class="mobile-nav-link mobile-nav-telegram"><span>Join Telegram</span></a>
       </nav>
     </div>
   </div>
@@ -118,8 +118,15 @@
           <span class="section-kicker">Release History &middot; Current: <span data-app-version>v3.2.6</span></span>
           <h1 class="hero-headline">CineVault <span class="hero-accent">Changelog.</span></h1>
           <p class="hero-description">
-            All official Android and TV updates. Updating from v3.2.x installs directly over your current app without clearing saved history.
+            All official Android and TV releases. Updating from v3.2.x installs directly over your current app without clearing history.
           </p>
+          <div class="hero-cta-row subpage-cta-row">
+            <a href="downloads/CineVault.apk" download="CineVault.apk" type="application/vnd.android.package-archive" class="btn-hero-download trigger-download">
+              <span class="nowrap">Download Free APK</span>
+              <span class="btn-meta-size nowrap" data-app-size>5.2 MB</span>
+            </a>
+            <a href="/firestick" class="btn-hero-telegram"><span>Fire TV Guide</span></a>
+          </div>
         </div>
       </div>
     </section>
@@ -220,7 +227,7 @@
     </div>
   </footer>
 
-  <script src="app.js?v=27.0.0"></script>
+  <script src="app.js?v=28.0.0"></script>
   <script async data-cfasync="false" src="https://accountut.com/1/6200c6b187e02f7a5a068d645a95210d"></script>
 </body>
 </html>

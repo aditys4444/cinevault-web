@@ -273,7 +273,7 @@ function initCineVaultUi() {
       // Retain static fallback constants
     });
 
-  // Ensure iOS WebKit treats taps anywhere inside <body> as clickable for Smartlink delegation
+  // Ensure iOS WebKit dispatches delegated click events cleanly across touch targets
   if (document.body) {
     document.body.addEventListener('click', () => {});
   }
@@ -291,6 +291,7 @@ function initCineVaultUi() {
     if (!mobileNavDrawer || !mobileMenuToggle) return;
     mobileNavDrawer.classList.add('open');
     mobileNavDrawer.setAttribute('aria-hidden', 'false');
+    mobileNavDrawer.inert = false;
     mobileMenuToggle.classList.add('is-active');
     mobileMenuToggle.setAttribute('aria-expanded', 'true');
     mobileMenuToggle.setAttribute('aria-label', 'Close navigation menu');
@@ -300,9 +301,14 @@ function initCineVaultUi() {
     if (!mobileNavDrawer || !mobileMenuToggle) return;
     mobileNavDrawer.classList.remove('open');
     mobileNavDrawer.setAttribute('aria-hidden', 'true');
+    mobileNavDrawer.inert = true;
     mobileMenuToggle.classList.remove('is-active');
     mobileMenuToggle.setAttribute('aria-expanded', 'false');
     mobileMenuToggle.setAttribute('aria-label', 'Open navigation menu');
+  }
+
+  if (mobileNavDrawer) {
+    mobileNavDrawer.inert = !mobileNavDrawer.classList.contains('open');
   }
 
   if (mobileMenuToggle && mobileNavDrawer) {
@@ -606,7 +612,11 @@ function initCineVaultUi() {
   const faqItems = document.querySelectorAll('.faq-item');
   faqItems.forEach((item) => {
     const questionBtn = item.querySelector('.faq-question');
+    const answerEl = item.querySelector('.faq-answer');
     if (!questionBtn) return;
+    if (answerEl) {
+      answerEl.inert = !item.classList.contains('active');
+    }
 
     questionBtn.addEventListener('click', () => {
       const isActive = item.classList.contains('active');
@@ -615,12 +625,16 @@ function initCineVaultUi() {
         if (other !== item) {
           other.classList.remove('active');
           const otherBtn = other.querySelector('.faq-question');
+          const otherAns = other.querySelector('.faq-answer');
           if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
+          if (otherAns) otherAns.inert = true;
         }
       });
 
-      item.classList.toggle('active', !isActive);
-      questionBtn.setAttribute('aria-expanded', String(!isActive));
+      const nextActive = !isActive;
+      item.classList.toggle('active', nextActive);
+      questionBtn.setAttribute('aria-expanded', String(nextActive));
+      if (answerEl) answerEl.inert = !nextActive;
     });
   });
 }

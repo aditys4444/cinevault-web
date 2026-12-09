@@ -26,6 +26,10 @@
 /version.json
   Cache-Control: no-cache, no-store, must-revalidate
 
+/api/app-update
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: no-cache, no-store, must-revalidate
+
 /api/*
   Cache-Control: no-cache, no-store, must-revalidate
 

@@ -3,9 +3,9 @@
   "short_name": "CineVault",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#050811",
-  "theme_color": "#050811",
-  "description": "Download the official CineVault app APK for Android. Watch 4K movies, series, offline downloads, and 630+ Live TV channels free with zero ads.",
+  "background_color": "#05080F",
+  "theme_color": "#05080F",
+  "description": "Download the official CineVault app APK for Android. Watch 4K movies, series, offline downloads, and 630+ Live TV channels free with zero in-app ads.",
   "icons": [
     {
       "src": "/assets/favicon-48x48.png?v=3.2.6",

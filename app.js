@@ -31,12 +31,12 @@ function scheduleAdsterraSocialBar() {
     (document.body || document.documentElement).appendChild(s);
   }
   function onScrollTrigger() {
-    if (window.scrollY > 20) {
+    if (window.scrollY > 60) {
       inject();
     }
   }
   window.addEventListener('scroll', onScrollTrigger, { passive: true });
-  setTimeout(inject, 300);
+  setTimeout(inject, 2200);
 }
 
 let downloadGateStep = 0; // 0 = 1st Download tap opens Popunder ad, 1 = 2nd tap downloads CineVault.apk
@@ -362,12 +362,19 @@ function initCineVaultUi() {
     const thumbEl = card.querySelector('.showcase-screen-img');
     const thumbSrc = thumbEl ? thumbEl.currentSrc || thumbEl.src : '';
     const caption = card.dataset.caption || '';
+    const thumbAlt = thumbEl ? thumbEl.alt || '' : '';
 
     deviceCards.forEach((c, i) => c.classList.toggle('is-highlighted', i === activeLightboxIndex));
-    if (lightboxCaption) lightboxCaption.textContent = caption;
+    if (lightboxCaption) {
+      const counter = `${activeLightboxIndex + 1} / ${deviceCards.length}`;
+      lightboxCaption.textContent = caption ? `${caption} (${counter})` : counter;
+    }
 
     // Show the already-loaded thumbnail immediately, then upgrade seamlessly to full resolution
     const reqId = ++lightboxReqId;
+    if (thumbAlt) {
+      lightboxImg.alt = `${thumbAlt} (${activeLightboxIndex + 1} of ${deviceCards.length})`;
+    }
     if (thumbSrc) {
       lightboxImg.src = thumbSrc;
     } else if (fullSrc) {
@@ -385,15 +392,27 @@ function initCineVaultUi() {
     }
   }
 
+  function setLightboxBackgroundInert(isInert) {
+    document.querySelectorAll('#headerWrapper, #mainContent, .official-footer').forEach((region) => {
+      region.inert = isInert;
+    });
+  }
+
   function openLightbox(index, triggerEl, byKeyboard = false) {
     if (!lightboxModal || !lightboxImg) return;
     lastFocusedElement = triggerEl || document.activeElement;
     lightboxOpenedByKeyboard = byKeyboard;
     showLightboxAt(index);
     lightboxModal.classList.add('active');
+    setLightboxBackgroundInert(true);
     document.body.style.overflow = 'hidden';
-    if (byKeyboard && closeLightboxBtn) {
-      closeLightboxBtn.focus();
+    if (closeLightboxBtn) {
+      closeLightboxBtn.focus({ preventScroll: true });
+      requestAnimationFrame(() => {
+        if (lightboxModal.classList.contains('active') && document.activeElement !== closeLightboxBtn) {
+          closeLightboxBtn.focus({ preventScroll: true });
+        }
+      });
     } else {
       lightboxModal.setAttribute('tabindex', '-1');
       lightboxModal.focus({ preventScroll: true });
@@ -402,10 +421,12 @@ function initCineVaultUi() {
 
   function closeLightbox() {
     if (!lightboxModal || !lightboxModal.classList.contains('active')) return;
+    const focusWasInside = lightboxModal.contains(document.activeElement);
     lightboxModal.classList.remove('active');
+    setLightboxBackgroundInert(false);
     document.body.style.overflow = '';
-    if (lightboxOpenedByKeyboard && lastFocusedElement && typeof lastFocusedElement.focus === 'function') {
-      lastFocusedElement.focus();
+    if ((lightboxOpenedByKeyboard || focusWasInside) && lastFocusedElement && lastFocusedElement.isConnected && typeof lastFocusedElement.focus === 'function') {
+      lastFocusedElement.focus({ preventScroll: true });
     }
     lightboxOpenedByKeyboard = false;
   }
@@ -536,10 +557,17 @@ function initCineVaultUi() {
 
     const btnSpan = btn.querySelector('span');
     if (btnSpan) {
-      const orig = btnSpan.textContent;
+      if (!btn.dataset.origLabel) {
+        btn.dataset.origLabel = btnSpan.textContent;
+      }
+      if (btn._copyTimer) {
+        clearTimeout(btn._copyTimer);
+      }
+      btn.classList.add('is-copied');
       btnSpan.textContent = 'Copied!';
-      setTimeout(() => {
-        btnSpan.textContent = orig;
+      btn._copyTimer = setTimeout(() => {
+        btn.classList.remove('is-copied');
+        btnSpan.textContent = btn.dataset.origLabel || 'Copy';
       }, 2000);
     }
   }

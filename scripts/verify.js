@@ -103,7 +103,16 @@ const hasSmoothScrollHijack = css.includes('scroll-behavior: smooth');
 report('Zero scroll-behavior: smooth on html for responsive browser scrolling', !hasSmoothScrollHijack);
 
 const hasContentVisibility = css.includes('content-visibility: auto');
-report('Off-screen sections use content-visibility: auto for smooth scroll containment', hasContentVisibility);
+report('Lower sections render eagerly without content-visibility blank gaps', !hasContentVisibility);
+
+const hasLightboxFocusInert = js.includes('setLightboxBackgroundInert') && css.includes('.btn-lightbox-prev');
+report('Lightbox manages focus inertness and mobile prev/next grid layout', hasLightboxFocusInert);
+
+const hasUpdatedOgAndManifest =
+  html.includes('og-banner-v326.png') &&
+  fs.existsSync('assets/og-banner-v326.png') &&
+  fs.readFileSync('site.webmanifest', 'utf8').includes('#05080F');
+report('v3.2.6 OG banner and Studio Cobalt manifest colors synced', hasUpdatedOgAndManifest);
 
 const hasOverflowClip = css.includes('overflow-x: clip');
 report('Root html uses overflow-x: clip to preserve GPU compositor thread scrolling', hasOverflowClip);
@@ -178,6 +187,9 @@ report('FAQ buttons include aria-controls attributes', hasAriaControlsOnFaq);
 
 const hasMobileNavAria = html.includes('aria-controls="mobileNavDrawer"');
 report('Mobile navigation toggle includes aria-controls and aria-expanded', hasMobileNavAria);
+
+const hasAriaLabelInNameCards = html.includes('aria-label="Home Browse &amp; resume');
+report('Showcase cards align accessible names with visible labels (WCAG 2.5.3)', hasAriaLabelInNameCards);
 
 const hasGa4Tag = html.includes('G-YZFM6SWV1T') && html.includes('googletagmanager.com/gtag/js');
 report('Google Analytics 4 (G-YZFM6SWV1T) tracking script preserved', hasGa4Tag);

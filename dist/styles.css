@@ -181,10 +181,14 @@ button:focus:not(:focus-visible),
 .nav-links {
   display: none;
   align-items: center;
-  gap: 28px;
+  gap: 16px;
 }
 
 .nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 6px;
   font-size: 13.5px;
   font-weight: 500;
   color: var(--text-muted);
@@ -865,7 +869,7 @@ button:focus:not(:focus-visible),
   align-items: center;
   gap: 2px;
   font-size: 8.5px;
-  color: #64748B;
+  color: #8597B0;
 }
 
 .cv-tab.active {
@@ -921,8 +925,6 @@ button:focus:not(:focus-visible),
    ========================================================================== */
 
 .section-features {
-  content-visibility: auto;
-  contain-intrinsic-size: 560px;
   padding: 56px 0;
   background-color: var(--bg-band);
   border-bottom: 1px solid var(--line-hairline);
@@ -1100,8 +1102,6 @@ button:focus:not(:focus-visible),
    ========================================================================== */
 
 .install-section {
-  content-visibility: auto;
-  contain-intrinsic-size: 560px;
   padding: 56px 0;
   background-color: var(--bg-band);
   border-bottom: 1px solid var(--line-hairline);
@@ -1342,13 +1342,17 @@ button:focus:not(:focus-visible),
   border-color: var(--sapphire-400);
 }
 
+.btn-mini-copy.is-copied {
+  border-color: var(--emerald-400);
+  color: var(--emerald-400);
+  background-color: rgba(52, 211, 153, 0.12);
+}
+
 /* ==========================================================================
    5. FAQ Editorial Split & Hairline Accordion
    ========================================================================== */
 
 .faq-section {
-  content-visibility: auto;
-  contain-intrinsic-size: 480px;
   padding: 56px 0;
   background-color: var(--bg-canvas);
   border-bottom: 1px solid var(--line-hairline);
@@ -1452,8 +1456,6 @@ button:focus:not(:focus-visible),
    ========================================================================== */
 
 .conversion-section {
-  content-visibility: auto;
-  contain-intrinsic-size: 320px;
   padding: 52px 0;
   background-color: var(--bg-band);
   border-bottom: 1px solid var(--line-hairline);
@@ -1563,6 +1565,8 @@ button:focus:not(:focus-visible),
 .footer-link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  min-width: 40px;
   min-height: 40px;
   padding: 8px 6px;
   font-size: 13px;
@@ -1592,7 +1596,7 @@ button:focus:not(:focus-visible),
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
+  transition: opacity 0.2s ease, visibility 0s linear 0.2s;
 }
 
 .lightbox-modal:focus {
@@ -1603,6 +1607,7 @@ button:focus:not(:focus-visible),
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+  transition: opacity 0.2s ease, visibility 0s linear 0s;
 }
 
 .btn-close-lightbox {
@@ -1949,17 +1954,32 @@ button:focus:not(:focus-visible),
 }
 
 @media (max-width: 480px) {
+  .lightbox-stage {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+    align-items: center;
+    gap: 14px 18px;
+  }
   .lightbox-container {
-    order: -1;
-    flex: 0 0 100%;
+    grid-column: 1 / -1;
+    grid-row: 1;
     max-width: min(76vw, 300px);
-    max-height: calc(100vh - 210px);
+    max-height: calc(100vh - 218px);
+    margin-inline: auto;
   }
   .lightbox-img {
-    max-height: calc(100vh - 212px);
+    max-height: calc(100vh - 220px);
   }
-  .btn-lightbox-nav {
-    order: 2;
+  .btn-lightbox-prev {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: end;
+  }
+  .btn-lightbox-next {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
   }
 }
 
@@ -2026,11 +2046,12 @@ button:focus:not(:focus-visible),
 }
 
 .utility-guide-link {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
+  width: 100%;
+  text-align: center;
+  line-height: 1.45;
   min-height: 40px;
-  padding: 6px 4px;
+  padding: 10px 4px;
   font-size: 13px;
   font-weight: 500;
   color: var(--sapphire-400);
